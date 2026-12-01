@@ -41,3 +41,5 @@ def test_update_summary_inserts_and_replaces(tmp_path):
     assert len(df) == 2
     assert df.loc[df["model"] == "cnn", "test_accuracy"].item() == 0.95
     assert df.loc[df["model"] == "svm", "test_accuracy"].item() == 0.8
+    assert df["n_seeds"].isna().all()   # seed columns stay empty unless given
+
