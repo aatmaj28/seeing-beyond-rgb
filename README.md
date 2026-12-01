@@ -3,3 +3,225 @@
 CS 6140 Machine Learning, course project.
 
 **Team:** Aatmaj Amol Salunke, Akhilan Anbu, Sai Venkatesh Varun Muruganandam Murali Krishnan
+
+## Overview
+
+We classify [EuroSAT](https://github.com/phelber/EuroSAT) Sentinel-2 image patches into 10 land use
+classes and ask whether spectral bands beyond RGB improve accuracy.
+
+- **Data:** EuroSAT multispectral (MS): 27,000 patches, 64 x 64 pixels, 13 Sentinel-2 bands (uint16).
+- **Classes:** AnnualCrop, Forest, HerbaceousVegetation, Highway, Industrial, Pasture, PermanentCrop,
+  Residential, River, SeaLake.
+- **Models:** logistic regression, SVM, MLP, CNN.
+- **Input modes:** all three are built from the same MS GeoTIFFs, so the comparison is fair.
+
+| Mode      | Channels | Contents                                  |
+|-----------|----------|-------------------------------------------|
+| `rgb`     | 3        | B04, B03, B02 (red, green, blue)          |
+| `all`     | 13       | all Sentinel-2 bands                      |
+| `rgb_idx` | 6        | RGB + NDVI, NDWI, NDBI                    |
+
+Spectral indices (a small epsilon in the denominator avoids division by zero):
+
+- NDVI = (B08 - B04) / (B08 + B04): vegetation
+- NDWI = (B03 - B08) / (B03 + B08): open water
+- NDBI = (B11 - B08) / (B11 + B08): built-up areas
+
+## Setup
+
+Requires Python 3.10 or newer. A GPU is not needed for data preparation.
+
+```bash
+git clone https://github.com/aatmaj28/seeing-beyond-rgb.git
+cd seeing-beyond-rgb
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Prepare the data (one command)
+
+```bash
+python scripts/prepare_data.py
+```
+
+This runs the whole pipeline in order and prints sanity checks along the way:
+
+1. **Download** EuroSAT MS (about 2 GB) from the official
+   [Zenodo record](https://zenodo.org/records/7711810) and verify its MD5 checksum.
+   If Zenodo fails, it falls back to the same archive as hosted by torchgeo.
+   The download is skipped if the data already exists.
+2. **Split** the data into a stratified 70 / 15 / 15 train / val / test split (seed 42), saved to
+   `data/splits/{train,val,test}.csv`.
+3. **Cache** each split as a uint16 array (N x 13 x 64 x 64) in `data/processed/`. Datasets
+   memory-map these files, so RAM use stays low.
+4. **Normalization stats:** per-channel mean / std for the 13 bands and 3 indices, computed on the
+   **train split only**, saved to `data/processed/stats.json`.
+5. **Band order check**, using the pixel values (see below).
+6. **Handcrafted features** for LR / SVM, saved to `data/features/{mode}_{split}.npz`.
+7. **Sanity checks:** shapes, dtypes, NaN/inf scan, class counts per split, and mean NDVI per class.
+
+Steps whose outputs already exist are skipped. Use `--force` to rebuild everything after the download.
+The first run takes about 10 to 30 minutes, depending on the download speed (the processing
+itself takes under a minute). It needs about 7.5 GB of disk: 2 GB for the zip, 2.8 GB for the
+GeoTIFFs, and 2.7 GB for the cache.
+
+Optional extras:
+
+```bash
+python scripts/visualize_samples.py   # one RGB example per class -> outputs/figures/samples.png
+pytest -q                             # fast tests of the pipeline
+```
+
+### Split sizes
+
+| Split | Images | Share |
+|-------|--------|-------|
+| train | 18,900 | 70%   |
+| val   | 4,050  | 15%   |
+| test  | 4,050  | 15%   |
+
+Every class has the same 70 / 15 / 15 proportions. `prepare_data.py` prints the per-class counts.
+
+### Band order
+
+Inside the EuroSAT MS GeoTIFFs, **B8A is stored last**:
+
+```
+B01 B02 B03 B04 B05 B06 B07 B08 B09 B10 B11 B12 B8A
+```
+
+This matches torchgeo's `EuroSAT.all_band_names`. `prepare_data.py` also checks it on the pixel
+values:
+
+- The three smoothest bands are B01, B09, and B10, the 60 m bands upsampled to 10 m.
+- The four sharpest are B02, B03, B04, and B08, the native 10 m bands.
+- B10 (cirrus) has by far the lowest mean.
+- B8A correlates most with B07, its red-edge / NIR neighbour.
+
+If B8A sat between B08 and B09 (as some sources list it), these checks would fail. NDBI uses B11,
+so this ordering matters.
+
+The order is defined once, as `BAND_NAMES` in `src/constants.py`. All other code looks bands up by
+name, so no band index is hardcoded anywhere else.
+
+## Using the data in your model
+
+Run Python from the repository root, so that `src` is importable.
+
+### MLP / CNN: PyTorch DataLoaders
+
+```python
+from src.data.dataset import get_dataloaders, EuroSATDataset
+from src.utils import get_device, set_seed
+
+set_seed(42)
+device = get_device()   # cuda, then mps (Apple Silicon), then cpu
+
+# mode is "rgb" (3 channels), "all" (13) or "rgb_idx" (6)
+train_loader, val_loader, test_loader = get_dataloaders("all", batch_size=64)
+
+for x, y in train_loader:      # x: float32 (B, 13, 64, 64), normalized; y: int64 (B,)
+    x, y = x.to(device), y.to(device)
+    ...
+
+# The other modes work the same way
+rgb_loaders = get_dataloaders("rgb")          # x: (B, 3, 64, 64)
+idx_loaders = get_dataloaders("rgb_idx")      # x: (B, 6, 64, 64)
+
+# Or use a Dataset directly
+ds = EuroSATDataset("val", "rgb_idx", normalize=True, augment=False)
+image, label = ds[0]           # (6, 64, 64) float32 tensor, int
+print(ds.channel_names)        # ['B04', 'B03', 'B02', 'NDVI', 'NDWI', 'NDBI']
+```
+
+Training augmentation (random horizontal / vertical flips and 90 degree rotations) is on by default
+for the train loader only. Turn it off with `get_dataloaders(mode, augment_train=False)`.
+Validation and test data are never augmented. Batch size and worker count default to
+`configs/default.yaml`.
+
+### Logistic regression / SVM: handcrafted features
+
+Each channel is summarized by 5 statistics (mean, std, min, max, median), giving
+`rgb` = 15, `all` = 65, and `rgb_idx` = 30 features.
+
+```python
+from sklearn.preprocessing import StandardScaler
+from src.data.features import load_features, feature_names
+
+X_train, y_train = load_features("rgb_idx", "train")   # (18900, 30), (18900,)
+X_val, y_val = load_features("rgb_idx", "val")
+X_test, y_test = load_features("rgb_idx", "test")
+print(feature_names("rgb_idx")[:5])   # ['B04_mean', 'B04_std', 'B04_min', 'B04_max', 'B04_median']
+
+scaler = StandardScaler().fit(X_train)                # fit on train only
+X_train, X_val, X_test = (scaler.transform(X) for X in (X_train, X_val, X_test))
+```
+
+### Flattened raw pixels (for example, for PCA)
+
+```python
+from src.data.features import get_flat_pixels
+
+# (N, C * 64 * 64) float32, normalized with the train stats.
+# The full train split in "all" mode is about 4 GB, so use max_samples for a random subset.
+X, y = get_flat_pixels("train", "rgb", max_samples=5000)
+```
+
+## Running on Google Colab
+
+```python
+!git clone https://github.com/aatmaj28/seeing-beyond-rgb.git
+%cd seeing-beyond-rgb
+!pip install -q -r requirements.txt
+!python scripts/prepare_data.py
+```
+
+## Reproducibility
+
+- One config file (`configs/default.yaml`) holds every path (relative to the repo root), the seed (42),
+  the split ratios, the batch size, and the number of workers.
+- The split is stratified, seeded, and saved to CSV, so every model uses exactly the same images.
+- Normalization statistics come from the training split only. Val and test reuse them.
+- `src.utils.set_seed` seeds Python, NumPy, and PyTorch, and the train loader shuffles with a seeded
+  generator.
+- Data files are never committed. Anyone can regenerate them with `python scripts/prepare_data.py`.
+
+## Folder structure
+
+```
+seeing-beyond-rgb/
+├── README.md
+├── requirements.txt
+├── pytest.ini
+├── configs/
+│   └── default.yaml          # paths, seed, split ratios, loader settings
+├── src/
+│   ├── constants.py          # CLASS_NAMES, BAND_NAMES, band lookups, input modes
+│   ├── utils.py              # config loading, seeding, device selection
+│   └── data/
+│       ├── download.py       # download + unzip EuroSAT MS
+│       ├── splits.py         # stratified 70/15/15 split -> CSV
+│       ├── indices.py        # NDVI, NDWI, NDBI + channel stacking per mode
+│       ├── normalize.py      # train-only per-channel mean/std -> stats.json
+│       ├── dataset.py        # GeoTIFF reading, .npy cache, EuroSATDataset, get_dataloaders
+│       └── features.py       # handcrafted features + flattened pixels
+├── scripts/
+│   ├── prepare_data.py       # runs the whole data pipeline
+│   └── visualize_samples.py  # sample grid -> outputs/figures/samples.png
+├── tests/
+│   └── test_data.py          # pytest checks of the pipeline
+├── models/                   # model code (added later)
+├── data/                     # generated, not committed
+│   ├── raw/                  #   downloaded zip + GeoTIFFs
+│   ├── splits/               #   train.csv, val.csv, test.csv
+│   ├── processed/            #   {split}_images.npy, {split}_labels.npy, stats.json
+│   └── features/             #   {mode}_{split}.npz
+└── outputs/                  # generated figures, not committed
+```
+
+## Dataset citation
+
+P. Helber, B. Bischke, A. Dengel, D. Borth. "EuroSAT: A Novel Dataset and Deep Learning Benchmark for
+Land Use and Land Cover Classification." *IEEE Journal of Selected Topics in Applied Earth Observations
+and Remote Sensing*, 2019.
