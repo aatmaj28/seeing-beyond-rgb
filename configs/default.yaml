@@ -1,0 +1,33 @@
+# Shared configuration for the data pipeline.
+# All paths are relative to the repository root.
+
+seed: 42
+
+paths:
+  raw_dir: data/raw              # downloaded zip + extracted GeoTIFFs
+  splits_dir: data/splits        # train/val/test CSV files
+  processed_dir: data/processed  # cached uint16 .npy arrays + stats.json
+  features_dir: data/features    # handcrafted features (.npz) for LR / SVM
+  figures_dir: outputs/figures   # plots
+
+download:
+  # Official source (linked from the EuroSAT GitHub README)
+  url: https://zenodo.org/records/7711810/files/EuroSAT_MS.zip?download=1
+  filename: EuroSAT_MS.zip
+  md5: 091174add3c8e680a49244acf185b9f0
+  # Fallback: the same multispectral archive as hosted by torchgeo
+  fallback_url: https://hf.co/datasets/torchgeo/eurosat/resolve/1ce6f1bfb56db63fd91b6ecc466ea67f2509774c/EuroSATallBands.zip
+  fallback_filename: EuroSATallBands.zip
+  fallback_sha256: 751f070f9bffa2eed48b24ca2dd0b02959280c08837e8c9a5532a67ba611df59
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+
+indices:
+  eps: 1.0e-6   # avoids division by zero in NDVI / NDWI / NDBI
+
+loader:
+  batch_size: 64
+  num_workers: 2
