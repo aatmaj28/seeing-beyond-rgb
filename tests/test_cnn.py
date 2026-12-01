@@ -1,9 +1,11 @@
 """Fast tests for the CNN (no training, no data files needed)."""
 
+import pandas as pd
 import pytest
 import torch
 
 from models.cnn.model import SmallResNet, count_parameters
+from models.cnn.train import SUMMARY_COLUMNS, update_summary
 
 
 @pytest.mark.parametrize("in_channels", [3, 13, 6])   # rgb, all, rgb_idx
@@ -25,3 +27,17 @@ def test_backward_pass_runs():
     loss.backward()
     assert all(p.grad is not None for p in model.parameters())
 
+
+def test_update_summary_inserts_and_replaces(tmp_path):
+    path = tmp_path / "summary.csv"
+    update_summary(path, {"model": "cnn", "mode": "rgb", "test_accuracy": 0.9,
+                          "test_macro_f1": 0.89, "train_time_seconds": 10.0})
+    update_summary(path, {"model": "svm", "mode": "rgb", "test_accuracy": 0.8,
+                          "test_macro_f1": 0.79, "train_time_seconds": 5.0})
+    update_summary(path, {"model": "cnn", "mode": "rgb", "test_accuracy": 0.95,
+                          "test_macro_f1": 0.94, "train_time_seconds": 12.0})
+    df = pd.read_csv(path)
+    assert list(df.columns) == SUMMARY_COLUMNS
+    assert len(df) == 2
+    assert df.loc[df["model"] == "cnn", "test_accuracy"].item() == 0.95
+    assert df.loc[df["model"] == "svm", "test_accuracy"].item() == 0.8
