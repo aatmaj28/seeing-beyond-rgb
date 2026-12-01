@@ -168,14 +168,58 @@ from src.data.features import get_flat_pixels
 X, y = get_flat_pixels("train", "rgb", max_samples=5000)
 ```
 
-## Running on Google Colab
+## Run on Google Colab
+
+Use Colab if you don't want the 7.5 GB dataset on your laptop.
+
+**1. Turn on a GPU (optional).** Go to *Runtime > Change runtime type* and pick a GPU, such as T4. Data
+preparation runs fine on CPU. The GPU only speeds up MLP / CNN training, and `get_device()` picks it up
+automatically.
+
+**2. Set up and prepare the data** (about 10 to 20 minutes, mostly the download):
 
 ```python
 !git clone https://github.com/aatmaj28/seeing-beyond-rgb.git
-%cd seeing-beyond-rgb
+%cd /content/seeing-beyond-rgb
 !pip install -q -r requirements.txt
 !python scripts/prepare_data.py
 ```
+
+**3. Load the data:**
+
+```python
+from src.data.dataset import get_dataloaders
+from src.data.features import load_features
+from src.utils import get_device
+
+device = get_device()
+
+for mode in ["rgb", "all", "rgb_idx"]:
+    train_loader, val_loader, test_loader = get_dataloaders(mode, batch_size=64)
+    x, y = next(iter(train_loader))
+    print(mode, x.shape)   # rgb (64, 3, 64, 64) | all (64, 13, 64, 64) | rgb_idx (64, 6, 64, 64)
+
+X_train, y_train = load_features("all", "train")   # (18900, 65), (18900,)
+```
+
+**Keeping the data between sessions.** Colab wipes `/content` when the session ends, so every new session
+has to re-run `prepare_data.py`. To skip that, save the prepared files (about 2.7 GB) to Google Drive once.
+They are all a model needs.
+
+```python
+from google.colab import drive
+drive.mount("/content/drive")
+
+# Once, after prepare_data.py has finished:
+!mkdir -p /content/drive/MyDrive/eurosat_data
+!cp -r data/splits data/processed data/features /content/drive/MyDrive/eurosat_data/
+
+# In each new session (after cloning and pip install), instead of running prepare_data.py:
+!mkdir -p data && cp -r /content/drive/MyDrive/eurosat_data/* data/
+```
+
+Copy the files to the Colab disk rather than reading them from Drive directly. Drive is much slower for
+the random reads that data loading makes.
 
 ## Reproducibility
 
