@@ -171,6 +171,18 @@ from src.data.features import get_flat_pixels
 X, y = get_flat_pixels("train", "rgb", max_samples=5000)
 ```
 
+## CNN
+
+A small ResNet-style CNN (about 2.8M parameters) trained on raw pixels for all three input modes.
+See [models/cnn/README.md](models/cnn/README.md) for the architecture, training setup, outputs, and results.
+
+```bash
+python scripts/run_cnn_all.py            # rgb, all, rgb_idx: 30 epochs each (about 100 min on an Apple M5)
+python models/cnn/train.py --mode all    # a single mode
+```
+
+Test metrics for every (model, mode) are collected in `outputs/results/summary.csv`.
+
 ## Run on Google Colab
 
 Use Colab if you don't want the 7.5 GB dataset on your laptop.
@@ -255,16 +267,22 @@ seeing-beyond-rgb/
 │       └── features.py       # handcrafted features + flattened pixels
 ├── scripts/
 │   ├── prepare_data.py       # runs the whole data pipeline
-│   └── visualize_samples.py  # sample grid -> outputs/figures/samples.png
+│   ├── visualize_samples.py  # sample grid -> outputs/figures/samples.png
+│   └── run_cnn_all.py        # trains the CNN on all three modes
 ├── tests/
-│   └── test_data.py          # pytest checks of the pipeline
-├── models/                   # model code (added later)
+│   ├── test_data.py          # pytest checks of the pipeline
+│   └── test_cnn.py           # CNN forward-pass and results-file tests
+├── models/
+│   └── cnn/                  # SmallResNet: model.py, train.py, README.md
 ├── data/                     # generated, not committed
 │   ├── raw/                  #   downloaded zip + GeoTIFFs
 │   ├── splits/               #   train.csv, val.csv, test.csv
 │   ├── processed/            #   {split}_images.npy, {split}_labels.npy, stats.json
 │   └── features/             #   {mode}_{split}.npz
-└── outputs/                  # generated figures, not committed
+├── checkpoints/              # model checkpoints, not committed
+└── outputs/
+    ├── results/              #   metrics JSON, per-epoch history, summary.csv (committed)
+    └── figures/              #   confusion matrices, training curves (committed)
 ```
 
 ## Dataset citation
