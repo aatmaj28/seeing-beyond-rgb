@@ -140,6 +140,9 @@ for the train loader only. Turn it off with `get_dataloaders(mode, augment_train
 Validation and test data are never augmented. Batch size and worker count default to
 `configs/default.yaml`.
 
+**macOS / Windows:** data loading workers start fresh processes there, so put training code in `.py`
+scripts inside an `if __name__ == "__main__":` guard (or pass `num_workers=0`). Linux and Colab are not affected.
+
 ### Logistic regression / SVM: handcrafted features
 
 Each channel is summarized by 5 statistics (mean, std, min, max, median), giving
