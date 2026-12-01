@@ -1,6 +1,10 @@
 # Data and generated artifacts (never commit these)
 /data/
-/outputs/
+# outputs/: keep the small result tables and figures (needed for the report),
+# ignore everything else in it (e.g. outputs/quick/ from smoke tests)
+/outputs/*
+!/outputs/results/
+!/outputs/figures/
 /checkpoints/
 *.npy
 *.npz
