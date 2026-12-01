@@ -232,21 +232,23 @@ def plot_comparison(table, runs, path):
     per_seed = [[runs[(m, int(s))]["test_macro_f1"] for s in table.loc[m, "seeds"].split()] for m in order]
     x = np.arange(len(order))
 
-    # The modes differ by about 1 point of F1, invisible on a 0-1 axis, so the axis is zoomed.
-    lowest = min(min(v) for v in per_seed)
-    y_min = np.floor((lowest - 0.01) * 100) / 100
-    y_max = min(1.0, max(max(v) for v in per_seed + [list(means + stds)]) + 0.006)
+    # The modes differ by about 1 point of F1, invisible on a 0-1 axis, so the axis is zoomed
+    # (in steps of 0.05, so the bar heights are not stretched more than needed).
+    label_at = [max(mean + std, max(values)) for mean, std, values in zip(means, stds, per_seed)]
+    y_min = max(0.0, np.floor((min(min(v) for v in per_seed) - 0.01) * 20) / 20)
+    y_max = max(label_at) + 0.15 * (max(label_at) - y_min)
 
     fig, ax = plt.subplots(figsize=(6.5, 4.6))
     ax.bar(x, means, width=0.56, color=TRAIN_COLOR, zorder=2)
     ax.errorbar(x, means, yerr=stds, fmt="none", ecolor=INK, elinewidth=1.5, capsize=7, zorder=3)
     for xi, values in zip(x, per_seed):
-        offsets = np.linspace(-0.12, 0.12, len(values)) if len(values) > 1 else [0.0]
+        # Alternate the dots left and right of the error bar so none sits on it.
+        offsets = [(-1) ** k * (0.12 + 0.06 * (k // 2)) for k in range(len(values))]
         ax.scatter(xi + np.asarray(offsets), values, s=26, color="#ffffff", edgecolor=INK,
                    linewidth=1, zorder=4)
-    for xi, mean, std in zip(x, means, stds):
+    for xi, mean, std, top in zip(x, means, stds, label_at):
         label = f"{mean:.4f} ± {std:.4f}" if std else f"{mean:.4f}"
-        ax.annotate(label, (xi, mean + std), xytext=(0, 6), textcoords="offset points",
+        ax.annotate(label, (xi, top), xytext=(0, 7), textcoords="offset points",
                     ha="center", va="bottom", fontsize=9, color=INK)
 
     ax.set_xticks(x, [f"{m}\n{len(MODE_CHANNELS[m])} channels" for m in order], fontsize=10, color=INK)
@@ -263,9 +265,10 @@ def plot_comparison(table, runs, path):
 
     n = table["n_seeds"].tolist()
     seeds_text = f"{n[0]} seeds" if len(set(n)) == 1 else "seeds per mode: " + ", ".join(map(str, n))
-    ax.set_title(f"CNN: test macro F1 by input mode\n"
-                 f"Mean ± std over {seeds_text}; dots are single runs. The y-axis starts at {y_min:.2f}.",
-                 loc="left", fontsize=11, color=INK)
+    axis_note = f" The y-axis starts at {y_min:.2f}." if y_min > 0 else ""
+    ax.set_title("CNN: test macro F1 by input mode", loc="left", fontsize=12, color=INK, pad=24)
+    ax.text(0, 1.02, f"Mean ± std over {seeds_text}; dots are single runs.{axis_note}",
+            transform=ax.transAxes, fontsize=9, color=INK_SECONDARY)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
