@@ -1,6 +1,8 @@
 # Models
 
-Placeholder. Model code (logistic regression, SVM, MLP, CNN) goes here.
+Model code: one folder per model (logistic regression, SVM, MLP, CNN).
+
+- [`cnn/`](cnn/README.md): small ResNet-style CNN on raw pixels (done)
 
 Every model should read its data through the shared pipeline in `src/data/`:
 
