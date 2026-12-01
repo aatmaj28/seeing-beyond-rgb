@@ -1,5 +1,5 @@
 # Shared configuration for the data pipeline.
-# All paths are relative to the repository root.
+# All paths are relative to the repository root (keep them inside the repo).
 
 seed: 42
 
