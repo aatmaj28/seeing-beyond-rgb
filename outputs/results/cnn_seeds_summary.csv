@@ -1,0 +1,4 @@
+model,mode,n_seeds,seeds,test_accuracy_mean,test_accuracy_std,test_macro_f1_mean,test_macro_f1_std,train_time_seconds_mean,test_accuracy_seed42,test_accuracy_seed43,test_accuracy_seed44,test_macro_f1_seed42,test_macro_f1_seed43,test_macro_f1_seed44
+cnn,rgb,3,42 43 44,0.9787,0.0019,0.9781,0.002,2533.8,0.9765,0.98,0.9795,0.9758,0.9796,0.9789
+cnn,all,3,42 43 44,0.9868,0.0014,0.9864,0.0014,2367.3,0.9864,0.9857,0.9884,0.9859,0.9853,0.988
+cnn,rgb_idx,3,42 43 44,0.9847,0.0022,0.9843,0.0021,2467.9,0.9854,0.9822,0.9864,0.9849,0.982,0.9861
