@@ -1,0 +1,70 @@
+% Final report. Same template as the project proposal: article, 12pt, 1 inch margins.
+% Each section lives in its own file in sections/ so we can write in parallel.
+% Build:  latexmk -pdf main.tex   (or: pdflatex main && bibtex main && pdflatex main && pdflatex main)
+% Limit: 9 pages, excluding references.
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+\fi
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{flafter}  % a float never appears before the place it is defined
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+% Long class names (HerbaceousVegetation, PermanentCrop) do not hyphenate; let lines stretch a bit instead.
+\setlength{\emergencystretch}{1.5em}
+
+% Placeholder for sections that are not written yet. Remove before submitting.
+\newenvironment{todolist}[1]
+  {\par\color{red}\noindent\textbf{TODO (#1).}\begin{itemize}\setlength{\itemsep}{0pt}}
+  {\end{itemize}\par}
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{TODO:} #1}}
+\newcommand{\tbd}{\textcolor{red}{TBD}}  % empty table cell
+
+% Input mode names, typeset the same way everywhere.
+\newcommand{\rgb}{\texttt{rgb}}
+\newcommand{\allbands}{\texttt{all}}
+\newcommand{\rgbidx}{\texttt{rgb\_idx}}
+% A pair of confused classes, e.g. \pair{AnnualCrop}{PermanentCrop}; may break after the dash.
+\newcommand{\pair}[2]{#1--\hspace{0pt}#2}
+
+\title{Seeing Beyond RGB: Multispectral Land Use Classification of Sentinel-2 Satellite Images}
+
+\author{Aatmaj Amol Salunke \and Akhilan Anbu \and Sai Venkatesh Varun Muruganandam Murali Krishnan\\[4pt]
+\normalsize CS 6140 Machine Learning, Fall 2026}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/dataset}
+
+\section{Methods}
+\label{sec:methods}
+\input{sections/methods_lr_svm}
+\input{sections/methods_dnn}
+\input{sections/methods_cnn}
+
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

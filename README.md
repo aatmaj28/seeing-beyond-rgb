@@ -278,6 +278,7 @@ seeing-beyond-rgb/
 │   └── test_cnn.py           # CNN forward-pass and results-file tests
 ├── models/
 │   └── cnn/                  # SmallResNet: model.py, train.py, README.md
+├── report/                   # final report (LaTeX): main.tex, sections/, figures/, main.pdf
 ├── data/                     # generated, not committed
 │   ├── raw/                  #   downloaded zip + GeoTIFFs
 │   ├── splits/               #   train.csv, val.csv, test.csv
