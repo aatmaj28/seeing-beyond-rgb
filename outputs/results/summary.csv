@@ -1,4 +1,4 @@
-model,mode,test_accuracy,test_macro_f1,train_time_seconds
-cnn,rgb,0.9765,0.9758,1708.1
-cnn,all,0.9864,0.9859,2023.6
-cnn,rgb_idx,0.9854,0.9849,2174.1
+model,mode,test_accuracy,test_macro_f1,train_time_seconds,test_accuracy_std,test_macro_f1_std,n_seeds
+cnn,rgb,0.9787,0.9781,2533.8,0.0019,0.002,3
+cnn,all,0.9868,0.9864,2367.3,0.0014,0.0014,3
+cnn,rgb_idx,0.9847,0.9843,2467.9,0.0022,0.0021,3

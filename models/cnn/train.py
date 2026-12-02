@@ -18,10 +18,17 @@ Outputs for a full run:
 
 A --quick run writes the same files under outputs/quick/ (gitignored) and
 checkpoints/cnn_{mode}_quick.pt, so smoke tests never overwrite real results.
+
+A --seed-run (used by scripts/run_cnn_seeds.py) adds _seed{seed} to the
+checkpoint, JSON, and history names, and skips summary.csv and the figures;
+the aggregate step of run_cnn_seeds.py builds those from all seeds.
+
+The result JSON is always written last, so it only exists for a finished run.
 """
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -49,7 +56,10 @@ from src.utils import PROJECT_ROOT, get_device, get_path, load_config, set_seed 
 MODEL_NAME = "cnn"
 QUICK_BATCHES = 5          # batches per split in --quick mode
 WEIGHT_DECAY = 1e-4
-SUMMARY_COLUMNS = ["model", "mode", "test_accuracy", "test_macro_f1", "train_time_seconds"]
+# The last three columns are filled in for models run with several seeds (mean +- std);
+# they stay empty for single runs of other models.
+SUMMARY_COLUMNS = ["model", "mode", "test_accuracy", "test_macro_f1", "train_time_seconds",
+                   "test_accuracy_std", "test_macro_f1_std", "n_seeds"]
 
 # Chart colors: two categorical slots (train, val), text inks, and chart chrome.
 TRAIN_COLOR, VAL_COLOR = "#257de0", "#f47230"
@@ -71,6 +81,9 @@ def parse_args(argv=None):
                         help="DataLoader workers (default: value in configs/default.yaml)")
     parser.add_argument("--quick", action="store_true",
                         help=f"smoke test: 1 epoch on {QUICK_BATCHES} batches per split")
+    parser.add_argument("--seed-run", action="store_true",
+                        help="one run of a multi-seed experiment: add _seed{seed} to the output names "
+                             "and skip summary.csv and figures (see scripts/run_cnn_seeds.py)")
     return parser.parse_args(argv)
 
 
@@ -119,20 +132,33 @@ def update_summary(path, row):
     """Insert or replace the row for (row["model"], row["mode"]) in summary.csv.
 
     Rows from other models are left untouched, so every teammate can write
-    to the same file.
+    to the same file. Columns missing from `row` stay empty for a new row and
+    keep their old value for a replaced row.
     """
     path = Path(path)
-    if not path.exists():
-        pd.DataFrame([row], columns=SUMMARY_COLUMNS).to_csv(path, index=False)
-        return
-    df = pd.read_csv(path)
-    match = (df["model"] == row["model"]) & (df["mode"] == row["mode"])
-    if match.any():
-        for key, value in row.items():
-            df.loc[match, key] = value
+    if path.exists():
+        df = pd.read_csv(path)
+        match = (df["model"] == row["model"]) & (df["mode"] == row["mode"])
+        if match.any():
+            for key, value in row.items():
+                df.loc[match, key] = value
+        else:
+            df = pd.concat([df, pd.DataFrame([row])], ignore_index=True)
     else:
-        df.loc[len(df)] = row
+        df = pd.DataFrame([row])
+    columns = SUMMARY_COLUMNS + [c for c in df.columns if c not in SUMMARY_COLUMNS]
+    df = df.reindex(columns=columns)
+    df["n_seeds"] = df["n_seeds"].astype("Int64")   # write 3, not 3.0 (empty stays empty)
     df.to_csv(path, index=False)
+
+
+def write_json_atomic(path, data):
+    """Write JSON to a temporary file, then rename it, so `path` is never half-written."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp, path)
 
 
 def _style_axes(ax):
@@ -219,7 +245,7 @@ def main(argv=None):
 
     epochs = 1 if args.quick else args.epochs
     max_batches = QUICK_BATCHES if args.quick else None
-    tag = f"{MODEL_NAME}_{args.mode}"
+    tag = f"{MODEL_NAME}_{args.mode}" + (f"_seed{args.seed}" if args.seed_run else "")
 
     if args.quick:
         results_dir = PROJECT_ROOT / "outputs" / "quick" / "results"
@@ -287,9 +313,19 @@ def main(argv=None):
     per_class = f1_score(y_test, p_test, average=None, labels=range(NUM_CLASSES), zero_division=0)
     cm = confusion_matrix(y_test, p_test, labels=range(NUM_CLASSES))
 
-    # Save everything.
+    # Save everything. The JSON goes last: it marks the run as finished.
     history_df = pd.DataFrame(history)
     history_df.to_csv(results_dir / f"{tag}_history.csv", index=False)
+
+    if not args.seed_run:
+        update_summary(results_dir / "summary.csv", {
+            "model": MODEL_NAME, "mode": args.mode,
+            "test_accuracy": round(test_acc, 4), "test_macro_f1": round(test_f1, 4),
+            "train_time_seconds": round(train_time, 1),
+            "test_accuracy_std": None, "test_macro_f1_std": None, "n_seeds": 1,
+        })
+        plot_confusion(cm, args.mode, test_acc, test_f1, figures_dir / f"{tag}_confusion.png")
+        plot_curves(history_df, best_epoch, args.mode, figures_dir / f"{tag}_curves.png")
 
     result = {
         "model": MODEL_NAME,
@@ -312,20 +348,12 @@ def main(argv=None):
         "device": str(device),
         "quick": args.quick,
     }
-    with open(results_dir / f"{tag}.json", "w") as f:
-        json.dump(result, f, indent=2)
-
-    update_summary(results_dir / "summary.csv", {
-        "model": MODEL_NAME, "mode": args.mode,
-        "test_accuracy": round(test_acc, 4), "test_macro_f1": round(test_f1, 4),
-        "train_time_seconds": round(train_time, 1),
-    })
-    plot_confusion(cm, args.mode, test_acc, test_f1, figures_dir / f"{tag}_confusion.png")
-    plot_curves(history_df, best_epoch, args.mode, figures_dir / f"{tag}_curves.png")
+    write_json_atomic(results_dir / f"{tag}.json", result)
 
     print(f"Best epoch {best_epoch} (val macro F1 {best_f1:.4f}) | "
           f"TEST accuracy {test_acc:.4f}, macro F1 {test_f1:.4f} | train time {train_time / 60:.1f} min")
-    print(f"Results in {results_dir.relative_to(PROJECT_ROOT)}/ and {figures_dir.relative_to(PROJECT_ROOT)}/")
+    print(f"Results in {results_dir.relative_to(PROJECT_ROOT)}/"
+          + ("" if args.seed_run else f" and {figures_dir.relative_to(PROJECT_ROOT)}/"))
     return result
 
 
