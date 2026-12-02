@@ -1,0 +1,12 @@
+% Owner: Aatmaj
+\subsection{Convolutional neural network}
+\label{sec:cnn}
+
+\paragraph{Architecture.}
+We use a small ResNet-style network~\cite{he2016resnet}: a stem ($3\times3$ convolution with 32 filters, batch normalization, ReLU), four stages of two basic residual blocks with 32, 64, 128 and 256 channels, global average pooling, dropout ($p=0.3$) and a linear layer for the 10 classes. Each block has two $3\times3$ convolutions with batch normalization and a shortcut ($1\times1$ convolution when the shape changes); the first block of stages 2 to 4 uses stride 2, so the feature maps shrink from $64\times64$ to $8\times8$. Only the first convolution depends on the input mode (3, 6 or 13 channels), so the variants have almost the same size: 2,797,610 (\rgb), 2,798,474 (\rgbidx) and 2,800,490 (\allbands) parameters.
+
+\paragraph{Training.}
+We minimize cross-entropy with AdamW~\cite{loshchilov2019adamw} (learning rate $10^{-3}$, weight decay $10^{-4}$, cosine schedule) for 30 epochs with batch size 128. Training images are randomly flipped horizontally and vertically (probability 0.5 each) and rotated by a random multiple of $90^\circ$, since overhead images have no preferred orientation. After every epoch we compute the validation macro F1 and keep the best checkpoint, which is evaluated on the test split exactly once per run. These settings were not tuned and are the same for all modes.
+
+\paragraph{Seeds.}
+We train every mode with seeds 42, 43 and 44 and report the mean and sample standard deviation. The seed changes only the weight initialization, the batch order and the augmentations; all runs use the same seed 42 split, which we verify before training by regenerating it. Runs used PyTorch on an Apple M5 laptop GPU (MPS backend) and took 28 to 50 minutes each.

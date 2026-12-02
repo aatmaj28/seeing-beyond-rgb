@@ -1,0 +1,112 @@
+% Shared file. Each subsection has an owner; edit only your own subsection.
+\section{Results}
+\label{sec:results}
+
+All results are on the test split (4,050 images), which is used exactly once per trained model.
+
+% Owner: Akhilan
+\subsection{Logistic regression and SVM}
+\label{sec:res_lr_svm}
+\begin{todolist}{owner: Akhilan}
+  \item Test accuracy and macro F1 for each model and input mode (fill in the LR and SVM rows of Table~\ref{tab:all_models}).
+  \item How much the extra bands and the indices help these models compared with \rgb.
+  \item Which classes are confused most, and whether they match the CNN's confusions.
+\end{todolist}
+
+% Owner: Varun
+\subsection{Deep neural network}
+\label{sec:res_dnn}
+\begin{todolist}{owner: Varun}
+  \item Test accuracy and macro F1 for each input mode (fill in the DNN rows of Table~\ref{tab:all_models}), as mean $\pm$ std if several seeds are run.
+  \item How the DNN compares with the CNN on the same inputs.
+  \item Training curves or confusion matrix if they show something not covered elsewhere.
+\end{todolist}
+
+% Owner: Aatmaj
+\subsection{Convolutional neural network}
+\label{sec:res_cnn}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.47\textwidth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Mode & Test accuracy & Test macro F1\\
+\midrule
+\rgb & 0.9787 $\pm$ 0.0019 & 0.9781 $\pm$ 0.0020\\
+\rgbidx & 0.9847 $\pm$ 0.0022 & 0.9843 $\pm$ 0.0021\\
+\allbands & \textbf{0.9868} $\pm$ 0.0014 & \textbf{0.9864} $\pm$ 0.0014\\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\captionof{table}{CNN test results, mean $\pm$ sample standard deviation over seeds 42, 43 and 44. Test errors per seed: \rgb\ 95\,/\,81\,/\,83, \rgbidx\ 59\,/\,72\,/\,55, \allbands\ 55\,/\,58\,/\,47.}
+\label{tab:cnn}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.5\textwidth}
+\centering
+\includegraphics[width=\linewidth]{cnn_modes_comparison.png}
+\caption{Mean CNN test macro F1 per mode, with $\pm$ one standard deviation (error bars) and the three runs (dots).}
+\label{fig:cnn_modes}
+\end{minipage}
+\end{figure}
+
+\paragraph{The extra bands help in every run.}
+Every multispectral run beats every RGB run (Table~\ref{tab:cnn}, Figure~\ref{fig:cnn_modes}): the weakest \allbands\ or \rgbidx\ run (macro F1 0.9820) is above the best \rgb\ run (0.9796). Per seed, \allbands\ adds 0.57 to 1.01 points of macro F1 over \rgb\ (mean 0.83) and \rgbidx\ 0.24 to 0.91 points (mean 0.62); the mean number of test errors falls from 86.3 to 62.0 and 53.3.
+
+\paragraph{\allbands\ and \rgbidx\ are within noise.}
+\allbands\ leads \rgbidx\ in every seed, but only by 0.10, 0.33 and 0.19 points (mean 0.21, about one standard deviation), and the best \rgbidx\ run (0.9861) beats two of the three \allbands\ runs. A paired $t$-test over the seeds gives $p=0.09$, which is not significant, although three seeds give the test little power. The same test gives $p=0.025$ for \allbands\ versus \rgb\ and $p=0.09$ for \rgbidx\ versus \rgb, the latter because of the small gap for seed 43. \rgbidx\ recovers about three quarters of the gain of \allbands\ over \rgb\ (0.62 of 0.83 points) with 6 instead of 13 channels.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{cnn_confusion_rgb_all.png}
+\caption{CNN test confusion matrices for \rgb\ (left) and \allbands\ (right), seed 42. Cells show image counts, shaded by the share of the true class.}
+\label{fig:cnn_confusion}
+\end{figure}
+
+\paragraph{Confusions.}
+Summed over the seeds, \pair{AnnualCrop}{PermanentCrop} is the most confused pair in every mode (48, 43 and 24 errors in both directions for \rgb, \rgbidx\ and \allbands), followed by \pair{PermanentCrop}{HerbaceousVegetation} and \pair{AnnualCrop}{Pasture} (Figure~\ref{fig:cnn_confusion} shows seed 42). PermanentCrop or AnnualCrop has the lowest per-class F1 in all nine runs. The extra bands mostly remove confusions with water: \pair{Highway}{River} errors drop from 21 (\rgb) to 4 (\rgbidx) and 5 (\allbands), and \pair{AnnualCrop}{River} errors from 15 to 3. \pair{Highway}{Industrial} moves the other way, from 4 to 11 and 13 errors.
+
+% Owner: Varun
+\subsection{Band ablation}
+\label{sec:ablation}
+\begin{todolist}{owner: Varun}
+  \item Setup: which model, leave-one-band-out and band-group ablations (visible, red edge, NIR, SWIR, atmospheric bands B01/B09/B10).
+  \item Drop in test macro F1 for each removed band or group, as a table or bar chart.
+  \item Which bands matter most, and whether this explains the small gap between \allbands\ and \rgbidx.
+\end{todolist}
+
+\subsection{Comparison across models}
+\label{sec:res_all}
+
+Table~\ref{tab:all_models} collects the test results of all models. \todo{Akhilan and Varun: fill in your rows and say how many seeds each model was run with.}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{llcc}
+\toprule
+Model & Input & Test accuracy & Test macro F1\\
+\midrule
+Logistic regression & \rgb & \tbd & \tbd\\
+ & \rgbidx & \tbd & \tbd\\
+ & \allbands & \tbd & \tbd\\
+\midrule
+SVM & \rgb & \tbd & \tbd\\
+ & \rgbidx & \tbd & \tbd\\
+ & \allbands & \tbd & \tbd\\
+\midrule
+DNN & \rgb & \tbd & \tbd\\
+ & \rgbidx & \tbd & \tbd\\
+ & \allbands & \tbd & \tbd\\
+\midrule
+CNN (3 seeds) & \rgb & 0.9787 $\pm$ 0.0019 & 0.9781 $\pm$ 0.0020\\
+ & \rgbidx & 0.9847 $\pm$ 0.0022 & 0.9843 $\pm$ 0.0021\\
+ & \allbands & 0.9868 $\pm$ 0.0014 & 0.9864 $\pm$ 0.0014\\
+\bottomrule
+\end{tabular}
+\caption{Test accuracy and macro F1 of every model and input mode. CNN values are mean $\pm$ standard deviation over three seeds.}
+\label{tab:all_models}
+\end{table}
