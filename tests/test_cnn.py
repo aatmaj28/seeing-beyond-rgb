@@ -8,7 +8,7 @@ import torch
 
 from models.cnn.model import SmallResNet, count_parameters
 from models.cnn.train import SUMMARY_COLUMNS, update_summary
-from scripts.run_cnn_seeds import collect_runs, seeds_table
+from scripts.run_cnn_seeds import active_train_seconds, collect_runs, seeds_table
 
 
 @pytest.mark.parametrize("in_channels", [3, 13, 6])   # rgb, all, rgb_idx
@@ -78,3 +78,11 @@ def test_seed_aggregation(tmp_path):
     df = pd.read_csv(summary).set_index("model")
     assert df.loc["cnn", "n_seeds"] == 2
     assert pd.isna(df.loc["svm", "n_seeds"]) and pd.isna(df.loc["svm", "test_accuracy_std"])
+
+
+def test_training_time_leaves_out_pauses(tmp_path):
+    history = tmp_path / "cnn_rgb_seed43_history.csv"
+    pd.DataFrame({"epoch_seconds": [50.0, 52.0, 1000.0, 48.0]}).to_csv(history, index=False)
+    result = {"train_time_seconds": 1155.0, "history_path": str(history)}
+    assert active_train_seconds(result) == pytest.approx(1155.0 - (1000.0 - 51.0))   # paused epoch -> median
+    assert active_train_seconds({"train_time_seconds": 99.0}) == 99.0                # no history: as recorded

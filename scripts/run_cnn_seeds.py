@@ -25,6 +25,8 @@ split of the images and that the cached arrays match them.
     outputs/figures/cnn_modes_comparison.png   mean test macro F1 per mode with std error bars
 Seed 42 comes from the original runs (cnn_{mode}.json), other seeds from
 cnn_{mode}_seed{seed}.json. Std is the sample standard deviation (ddof=1).
+Training time leaves out pauses such as the computer sleeping: an epoch longer
+than PAUSE_FACTOR x the run's median epoch is counted at the median.
 """
 
 import argparse
@@ -76,6 +78,7 @@ JOBS = [
 # "rgb_idx" is not read as "rgb".
 _MODES_PATTERN = "|".join(sorted(MODES, key=len, reverse=True))
 RESULT_NAME = re.compile(rf"^{MODEL_NAME}_({_MODES_PATTERN})(?:_seed(\d+))?\.json$")
+PAUSE_FACTOR = 3   # an epoch this many times longer than the run's median epoch was paused
 
 
 def output_dirs(quick):
@@ -187,8 +190,24 @@ def collect_runs(results_dir, quick=False):
             continue
         if result["mode"] != match.group(1):
             raise ValueError(f"{path.name} contains mode '{result['mode']}'")
+        result["history_path"] = str(path.with_name(f"{path.stem}_history.csv"))
         runs[(result["mode"], int(result["seed"]))] = result
     return runs
+
+
+def active_train_seconds(result):
+    """Training time without pauses, such as the computer sleeping in the middle of an epoch.
+
+    Epochs longer than PAUSE_FACTOR x the run's median epoch are counted at the
+    median. Falls back to the recorded time when there is no history CSV.
+    """
+    history_path = result.get("history_path")
+    if not history_path or not Path(history_path).exists():
+        return float(result["train_time_seconds"])
+    seconds = pd.read_csv(history_path)["epoch_seconds"].to_numpy()
+    median = np.median(seconds)
+    paused = seconds > PAUSE_FACTOR * median
+    return float(result["train_time_seconds"] - (seconds[paused] - median).sum())
 
 
 def _std(values):
@@ -205,7 +224,7 @@ def seeds_table(runs):
             continue
         acc = [runs[(mode, s)]["test_accuracy"] for s in seeds]
         f1 = [runs[(mode, s)]["test_macro_f1"] for s in seeds]
-        times = [runs[(mode, s)]["train_time_seconds"] for s in seeds]
+        times = [active_train_seconds(runs[(mode, s)]) for s in seeds]
         row = {
             "model": MODEL_NAME, "mode": mode, "n_seeds": len(seeds),
             "seeds": " ".join(map(str, seeds)),
@@ -299,6 +318,11 @@ def aggregate(quick=False):
     shown = table[["mode", "n_seeds", "seeds", "test_accuracy_mean", "test_accuracy_std",
                    "test_macro_f1_mean", "test_macro_f1_std"]]
     print(shown.to_string(index=False))
+    for (mode, seed), result in sorted(runs.items()):
+        paused = result["train_time_seconds"] - active_train_seconds(result)
+        if paused > 0:
+            print(f"Note: {mode} seed {seed} was paused for {paused / 60:.0f} min "
+                  "(left out of its training time)")
     for path in (seeds_path, results_dir / "summary.csv", figure_path):
         print(f"Wrote {path.relative_to(ROOT)}")
 
