@@ -177,11 +177,14 @@ A small ResNet-style CNN (about 2.8M parameters) trained on raw pixels for all t
 See [models/cnn/README.md](models/cnn/README.md) for the architecture, training setup, outputs, and results.
 
 ```bash
-python scripts/run_cnn_all.py            # rgb, all, rgb_idx: 30 epochs each (about 100 min on an Apple M5)
-python models/cnn/train.py --mode all    # a single mode
+python scripts/run_cnn_all.py                  # rgb, all, rgb_idx: 30 epochs each (about 100 min on an Apple M5)
+python models/cnn/train.py --mode all          # a single mode
+caffeinate -i python scripts/run_cnn_seeds.py  # seeds 43 and 44 for every mode (resumable)
+python scripts/run_cnn_seeds.py --aggregate    # mean +- std over seeds 42, 43, 44
 ```
 
-Test metrics for every (model, mode) are collected in `outputs/results/summary.csv`.
+Test metrics for every (model, mode) are collected in `outputs/results/summary.csv`. The CNN rows
+hold the mean over 3 seeds, with the std in `test_accuracy_std` and `test_macro_f1_std`.
 
 ## Run on Google Colab
 
@@ -268,7 +271,8 @@ seeing-beyond-rgb/
 ├── scripts/
 │   ├── prepare_data.py       # runs the whole data pipeline
 │   ├── visualize_samples.py  # sample grid -> outputs/figures/samples.png
-│   └── run_cnn_all.py        # trains the CNN on all three modes
+│   ├── run_cnn_all.py        # trains the CNN on all three modes
+│   └── run_cnn_seeds.py      # extra CNN seeds (resumable) + mean/std aggregation
 ├── tests/
 │   ├── test_data.py          # pytest checks of the pipeline
 │   └── test_cnn.py           # CNN forward-pass and results-file tests
@@ -281,8 +285,8 @@ seeing-beyond-rgb/
 │   └── features/             #   {mode}_{split}.npz
 ├── checkpoints/              # model checkpoints, not committed
 └── outputs/
-    ├── results/              #   metrics JSON, per-epoch history, summary.csv (committed)
-    └── figures/              #   confusion matrices, training curves (committed)
+    ├── results/              #   metrics JSON, per-epoch history, summary.csv, seed summary (committed)
+    └── figures/              #   confusion matrices, training curves, mode comparison (committed)
 ```
 
 ## Dataset citation
