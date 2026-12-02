@@ -2,6 +2,9 @@
 \section{Discussion}
 \label{sec:discussion}
 
+\paragraph{Context.}
+Helber et al.~\cite{helber2019eurosat} report 98.57\% overall accuracy on EuroSAT RGB with a much larger ResNet-50, pretrained on ImageNet (ILSVRC-2012) and fine-tuned on a class-wise 80/20 train/test split. Our small CNN, trained from scratch, reaches 97.87\% with \rgb\ and 98.68\% with \allbands\ (means over three seeds), but since the splits differ (80/20 versus our 70/15/15), this is not a direct comparison.
+
 \paragraph{Why the infrared bands help.}
 Vegetation reflects strongly in the near infrared and weakly in red, while water absorbs almost all NIR and SWIR light, so surfaces that look alike in RGB can differ strongly outside the visible range. This matches the confusions that disappear: a river is dark in NIR, while the vegetation along a road or in a field is bright. The rise in \pair{Highway}{Industrial} errors is consistent with both classes being dominated by artificial surfaces (asphalt, concrete, roofs) that the extra bands do not separate well, although we did not analyze these errors further.
 
