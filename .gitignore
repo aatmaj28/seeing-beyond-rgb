@@ -27,3 +27,15 @@ venv/
 .idea/
 .DS_Store
 .ipynb_checkpoints/
+
+# LaTeX build files (report/main.pdf is committed)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv

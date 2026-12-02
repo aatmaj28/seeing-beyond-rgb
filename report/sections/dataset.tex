@@ -1,0 +1,47 @@
+% Owner: Aatmaj
+\section{Dataset and Preprocessing}
+\label{sec:data}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrlr}
+\toprule
+Class & Images & Class & Images\\
+\midrule
+AnnualCrop & 3,000 & Pasture & 2,000\\
+Forest & 3,000 & PermanentCrop & 2,500\\
+HerbaceousVegetation & 3,000 & Residential & 3,000\\
+Highway & 2,500 & River & 2,500\\
+Industrial & 2,500 & SeaLake & 3,000\\
+\bottomrule
+\end{tabular}
+\caption{Images per class in EuroSAT MS (27,000 in total). Our split keeps exactly 70\,/\,15\,/\,15\% of every class (18,900 / 4,050 / 4,050 images).}
+\label{tab:classes}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{samples.png}
+\caption{One training image per class as RGB (B04, B03, B02), stretched per channel between the 0.5th and 99.5th percentiles with a gamma of 0.7 for display only. HerbVeg: HerbaceousVegetation; PermCrop: PermanentCrop.}
+\label{fig:samples}
+\end{figure}
+
+\paragraph{EuroSAT MS.}
+We use the multispectral version of EuroSAT~\cite{helber2019eurosat}: 27,000 labeled Sentinel-2 patches of $64\times64$ pixels from 34 European countries, each with all 13 spectral bands resampled to 10\,m (16-bit integers), in 10 classes of 2,000 to 3,000 images (Table~\ref{tab:classes}, Figure~\ref{fig:samples}). The images are not atmospherically corrected~\cite{helber2019eurosat}: the values are top-of-atmosphere reflectances, as in Sentinel-2 Level-1C products, which gives the raw RGB composites a hazy, blue cast.
+
+\paragraph{Band order.}
+The GeoTIFFs store the bands as B01 to B12 followed by B8A. We took this order from the TorchGeo band list and confirmed it from the pixels: in 500 training images, the three smoothest bands are the upsampled 60\,m bands B01, B09 and B10, the four sharpest are the 10\,m bands B02, B03, B04 and B08, and the last band correlates most with B07 ($r=0.996$), as expected for the narrow NIR band B8A. Over the training split, the cirrus band B10 has by far the lowest mean (12, against 731 to 2,597).
+
+\paragraph{Split and normalization.}
+We split the images once into stratified training, validation and test sets (70/15/15\%, seed 42), saved as CSV files so that all models and runs use the same images. Each channel is standardized with the mean and standard deviation of the training pixels only.
+
+\paragraph{Input modes.}
+Every model is trained on \rgb\ (B04, B03, B02), \allbands\ (all 13 bands) and \rgbidx\ (RGB plus three spectral indices, 6 channels). The indices are per-pixel normalized differences of raw band values, with $\epsilon=10^{-6}$ added to each denominator:
+\begin{equation}
+\mathrm{NDVI}=\frac{B08-B04}{B08+B04},\qquad
+\mathrm{NDWI}=\frac{B03-B08}{B03+B08},\qquad
+\mathrm{NDBI}=\frac{B11-B08}{B11+B08}.
+\label{eq:indices}
+\end{equation}
+NDVI~\cite{rouse1974ndvi} is high for vegetation (strong near-infrared, weak red reflectance), NDWI~\cite{mcfeeters1996ndwi} for open water, which absorbs NIR, and NDBI~\cite{zha2003ndbi} for built-up surfaces, which reflect more shortwave infrared (SWIR) than NIR. \rgbidx\ thus carries information from two non-visible bands, B08 (NIR) and B11 (SWIR), in three channels.

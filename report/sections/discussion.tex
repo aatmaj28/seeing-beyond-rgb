@@ -1,0 +1,21 @@
+% Owner: Aatmaj
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Context.}
+Helber et al.~\cite{helber2019eurosat} report 98.57\% overall accuracy on EuroSAT RGB with a much larger ResNet-50, pretrained on ImageNet (ILSVRC-2012) and fine-tuned on a class-wise 80/20 train/test split. Our small CNN, trained from scratch, reaches 97.87\% with \rgb\ and 98.68\% with \allbands\ (means over three seeds), but since the splits differ (80/20 versus our 70/15/15), this is not a direct comparison. Their band comparison used only three band combinations as input, of which RGB was best (98.57\%, against 98.30\% for color-infrared and 97.05\% for shortwave-infrared), whereas we find that combining all 13 bands improves over \rgb\ in every seed.
+
+\paragraph{Why the infrared bands help.}
+Vegetation reflects strongly in the near infrared and weakly in red, while water absorbs almost all NIR and SWIR light, so surfaces that look alike in RGB can differ strongly outside the visible range. This matches the confusions that disappear: a river is dark in NIR, while the vegetation along a road or in a field is bright. The rise in \pair{Highway}{Industrial} errors is consistent with both classes being dominated by artificial surfaces (asphalt, concrete, roofs) that the extra bands do not separate well, although we did not analyze these errors further.
+
+\paragraph{Why the indices give most of the gain.}
+NDVI, NDWI and NDBI (Equation~\ref{eq:indices}) reduce B08 and B11 to the contrasts that separate vegetation, water and built-up surfaces, so the CNN receives directly what it would otherwise have to learn from raw bands. The remaining bands (red edge, B12, and the atmospheric bands B01, B09, B10) add at most a small improvement that three seeds cannot resolve. Since only the first layer changes, \rgbidx\ saves data volume (6 instead of 13 values per pixel), not training time.
+
+\paragraph{Why the crop classes stay hardest.}
+The four vegetated classes have similar spectra and differ mostly in structure and over time: permanent crops such as orchards or vineyards form rows a few pixels apart at 10\,m, and annual crops change during the growing season. A single-date $64\times64$ patch captures neither well, so the extra bands halve the \pair{AnnualCrop}{PermanentCrop} errors (48 to 24 with \allbands) but do not remove them.
+
+\paragraph{Limitations.}
+(1) We use one dataset, collected around European cities from scenes with little cloud, so the results may not transfer to other regions or label sets. (2) Three seeds give only rough standard deviations and cannot resolve gaps as small as \allbands\ versus \rgbidx. (3) Training on MPS is not bit-for-bit reproducible. (4) Wall-clock training time depended on the laptop's temperature and load, not on the input mode, so it is not a fair cost measure. (5) The data are top-of-atmosphere (Level-1C) values with varying haze; atmospherically corrected (Level-2A) data may behave differently. (6) The CNN settings were not tuned, and one test image is worth 0.025 points of accuracy.
+
+\paragraph{Comparison with the other models.}
+\todo{Aatmaj, once the LR/SVM, DNN and ablation results are in: does the gain from the non-visible bands hold for every model (RQ1)? Do the handcrafted spectral features let logistic regression and the SVM close the gap to the CNN (RQ3)? Does the band ablation show which of the remaining bands, if any, explain the gap between \allbands\ and \rgbidx\ (RQ2)?}
