@@ -105,6 +105,45 @@ so this ordering matters.
 The order is defined once, as `BAND_NAMES` in `src/constants.py`. All other code looks bands up by
 name, so no band index is hardcoded anywhere else.
 
+## Reproduce all results
+
+Run these from the repository root, in this order: the CNN seed 42 runs and the LR/SVM results are
+inputs to the seed aggregation and the band ablation. Times are for an Apple M5 laptop.
+
+```bash
+# 0. Setup (see above) and data: download, split, cache, normalization stats, features
+python scripts/prepare_data.py                      # 10-30 min, mostly the download
+
+# 1. CNN: seed 42 on rgb, all, rgb_idx, then seeds 43 and 44, then mean +- std
+python scripts/run_cnn_all.py                       # about 100 min
+caffeinate -i python scripts/run_cnn_seeds.py       # 6 runs, about 3.5-4.5 h, resumable
+python scripts/run_cnn_seeds.py --aggregate
+
+# 2. Logistic regression, linear SVM, RBF SVM: grid search on val, one test evaluation
+python scripts/run_lr_svm_all.py                    # about 3 min
+
+# 3. DNN (3 seeds per mode) and band ablation (RBF SVM per band and group, CNN per group)
+caffeinate -i python scripts/run_dnn_ablation.py    # about 3.5 h, resumable
+
+# 4. Report figures and PDF
+python report/make_figures.py
+cd report && latexmk -pdf main.tex                  # or: tectonic main.tex
+
+# Tests (fast, no training)
+pytest -q
+```
+
+On macOS, `caffeinate -i` stops idle sleep during the long runs (keep the lid open). The resumable
+scripts skip every run whose result JSON exists, so they can be stopped and started again. Each step
+writes its results to `outputs/results/` (all models share `summary.csv`) and its figures to
+`outputs/figures/`. Details per model:
+
+- CNN: [models/cnn/README.md](models/cnn/README.md)
+- Logistic regression and SVMs: [models/lr_svm/README.md](models/lr_svm/README.md)
+- DNN: [models/dnn/README.md](models/dnn/README.md)
+- Band ablation: [models/ablation/README.md](models/ablation/README.md)
+- Report: [report/README.md](report/README.md)
+
 ## Using the data in your model
 
 Run Python from the repository root, so that `src` is importable.
