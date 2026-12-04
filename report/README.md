@@ -21,9 +21,9 @@ Edit only your own files (or your own subsection in `results.tex`).
 | `discussion.tex` | Aatmaj | written |
 | `conclusion.tex` | Varun | written (backup by Aatmaj) |
 
-Red `todolist` blocks and red `TBD` cells are placeholders: replace them with your text and numbers.
-Add your rows to the comparison table at the end of `results.tex` (Table "Test accuracy and macro F1 of
-every model and input mode").
+Every section is written and there are no placeholders left. The comparison table at the end of
+`results.tex` holds the test results of all five models; if a model is rerun, update its rows there
+and every number in the text that depends on them.
 
 ## Building
 
