@@ -1,10 +1,8 @@
-% Shared file. Each subsection has an owner; edit only your own subsection.
 \section{Results}
 \label{sec:results}
 
 All results are on the test split (4,050 images), which is used exactly once per trained model.
 
-% Owner: Akhilan (written by Aatmaj as a backup)
 \subsection{Logistic regression and SVM}
 \label{sec:res_lr_svm}
 
@@ -18,13 +16,11 @@ From \rgb\ to \allbands, macro F1 rises by 19.30 points for logistic regression,
 \paragraph{Confusions.}
 Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas for the CNN it is always PermanentCrop or AnnualCrop. For the RBF SVM on \rgb, Highway is confused most with River (86 errors in both directions) and Residential (60), falling to 18 and 23 with all bands: per-channel statistics keep a patch's spectrum but not its spatial layout, so a thin road looks like a river or a residential area. As for the CNN, the extra bands remove the water confusions (RBF SVM, \rgb\ to \allbands: \pair{Forest}{SeaLake} 13 to 0, \pair{AnnualCrop}{River} 14 to 0), and the CNN's crop pairs are frequent here too (\pair{AnnualCrop}{PermanentCrop} 33 to 19, \pair{PermanentCrop}{HerbaceousVegetation} 37 to 10).
 
-% Owner: Varun (written by Aatmaj as a backup)
 \subsection{Deep neural network}
 \label{sec:res_dnn}
 
 The DNN reaches a test macro F1 of $0.7068 \pm 0.0023$ on \rgb, $0.8606 \pm 0.0029$ on \rgbidx\ and $0.9053 \pm 0.0016$ on \allbands\ (Table~\ref{tab:all_models}). The extra bands help it about as much as the linear models: \allbands\ adds 19.85 points over \rgb\ (19.42 to 20.14 per seed) and \rgbidx\ 15.38 points, 77\% of that gain. Unlike for the CNN, \allbands\ is clearly ahead of \rgbidx, by 4.47 points (4.21 to 4.91 per seed, paired $t$-test $p=0.002$). The network underfits rather than overfits: its training accuracy (measured with dropout and augmentation) stays at or below its validation accuracy, and its validation loss is lowest in the last three epochs. Flattening discards the spatial layout, and the flips and rotations that suit the CNN likely make the MLP learn every orientation separately. As for logistic regression and the SVMs, Highway has the lowest per-class F1 in all nine runs.
 
-% Owner: Aatmaj
 \subsection{Convolutional neural network}
 \label{sec:res_cnn}
 
@@ -56,7 +52,6 @@ Every multispectral run beats every RGB run (Table~\ref{tab:all_models}, Figure~
 \paragraph{Confusions.}
 Summed over the seeds, \pair{AnnualCrop}{PermanentCrop} is the most confused pair in every mode (48, 43 and 24 errors in both directions for \rgb, \rgbidx\ and \allbands), followed by \pair{PermanentCrop}{HerbaceousVegetation} and \pair{AnnualCrop}{Pasture} (Figure~\ref{fig:cnn_confusion} shows seed 42). PermanentCrop or AnnualCrop has the lowest per-class F1 in all nine runs. The extra bands mostly remove confusions with water: \pair{Highway}{River} errors drop from 21 (\rgb) to 4 (\rgbidx) and 5 (\allbands), and \pair{AnnualCrop}{River} errors from 15 to 3. \pair{Highway}{Industrial} moves the other way, from 4 to 11 and 13 errors.
 
-% Owner: Varun (written by Aatmaj as a backup)
 \subsection{Band ablation}
 \label{sec:ablation}
 

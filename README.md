@@ -4,6 +4,8 @@ CS 6140 Machine Learning, course project.
 
 **Team:** Aatmaj Amol Salunke, Akhilan Anbu, Sai Venkatesh Varun Muruganandam Murali Krishnan
 
+This was a group project for CS 6140 Machine Learning (Fall 2026). We had a lot of fun exploring multispectral satellite imagery and learned a lot along the way.
+
 ## Overview
 
 We classify [EuroSAT](https://github.com/phelber/EuroSAT) Sentinel-2 image patches into 10 land use
