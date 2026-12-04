@@ -5,7 +5,7 @@
   "features": "per-channel mean, std, min, max, median (src.data.features)",
   "n_features": 65,
   "n_train": 18900,
-  "grid_size": 4,
+  "grid_size": 6,
   "best_params": {
     "C": 1.0
   },
@@ -148,8 +148,8 @@
       447
     ]
   ],
-  "train_time_seconds": 0.98,
-  "grid_time_seconds": 3.9,
+  "train_time_seconds": 0.97,
+  "grid_time_seconds": 8.9,
   "converged": true,
   "all_grid_configs_converged": true,
   "seed": 42,

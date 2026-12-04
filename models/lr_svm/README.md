@@ -17,12 +17,13 @@ train / val / test split as every other model.
 
 | `--model` | Model | Grid |
 |-----------|-------|------|
-| `logreg` | Multinomial logistic regression, L2 (lbfgs, max_iter 5000) | C in 0.01, 0.1, 1, 10, 100 |
-| `linear_svm` | `LinearSVC` (squared hinge loss, one-vs-rest, max_iter 10000) | C in 0.01, 0.1, 1, 10 |
-| `rbf_svm` | `SVC` with an RBF kernel (one-vs-one) | C in 0.1, 1, 10, 100 and gamma in "scale", 0.01, 0.1 |
+| `logreg` | Multinomial logistic regression, L2 (lbfgs, max_iter 5000) | C in 0.01, 0.1, ..., 100000 (powers of ten) |
+| `linear_svm` | `LinearSVC` (squared hinge loss, one-vs-rest, max_iter 10000) | C in 0.01, 0.1, ..., 1000 |
+| `rbf_svm` | `SVC` with an RBF kernel (one-vs-one) | C in 0.1, 1, ..., 10000 and gamma in "scale", 0.01, 0.1 |
 
-With standardized features, gamma = "scale" works out to 1 / (number of features): 0.0667 for `rgb`,
-0.0154 for `all` and 0.0333 for `rgb_idx`.
+The C ranges were extended until no selected C was at the upper end of its grid. With standardized
+features, gamma = "scale" works out to 1 / (number of features): 0.0667 for `rgb`, 0.0154 for `all`
+and 0.0333 for `rgb_idx`.
 
 ## Protocol
 
@@ -41,7 +42,7 @@ stops at max_iter; all fits in the current results converged.
 Run from the repository root, after `python scripts/prepare_data.py`:
 
 ```bash
-python scripts/run_lr_svm_all.py                         # all 9 runs (about 2 minutes on a laptop)
+python scripts/run_lr_svm_all.py                         # all 9 runs (about 3 minutes on a laptop)
 python models/lr_svm/train.py --model rbf_svm --mode all # a single run
 python models/lr_svm/train.py --model logreg --mode rgb --quick   # smoke test (outputs/quick/)
 python scripts/run_lr_svm_all.py --figures-only          # redraw the figures from the saved results
@@ -63,19 +64,17 @@ Test set (4,050 images), one run per configuration.
 
 | Model | Mode | Best hyperparameters | Val macro F1 | Test accuracy | Test macro F1 |
 |-------|------|----------------------|--------------|---------------|---------------|
-| logreg | `rgb` | C = 10 | 0.7178 | 0.7311 | 0.7222 |
-| logreg | `rgb_idx` | C = 100 | 0.8586 | 0.8773 | 0.8716 |
-| logreg | `all` | C = 100 | 0.9125 | 0.9195 | 0.9159 |
-| linear_svm | `rgb` | C = 10 | 0.6839 | 0.7057 | 0.6874 |
-| linear_svm | `rgb_idx` | C = 10 | 0.8327 | 0.8551 | 0.8463 |
+| logreg | `rgb` | C = 1000 | 0.7180 | 0.7299 | 0.7214 |
+| logreg | `rgb_idx` | C = 10000 | 0.8605 | 0.8788 | 0.8731 |
+| logreg | `all` | C = 1000 | 0.9131 | 0.9183 | 0.9144 |
+| linear_svm | `rgb` | C = 100 | 0.6841 | 0.7064 | 0.6883 |
+| linear_svm | `rgb_idx` | C = 100 | 0.8331 | 0.8558 | 0.8471 |
 | linear_svm | `all` | C = 1 | 0.8857 | 0.8965 | 0.8888 |
-| rbf_svm | `rgb` | C = 100, gamma = 0.1 | 0.8373 | 0.8528 | 0.8465 |
-| rbf_svm | `rgb_idx` | C = 100, gamma = scale | 0.9194 | 0.9343 | 0.9310 |
+| rbf_svm | `rgb` | C = 1000, gamma = scale | 0.8384 | 0.8541 | 0.8481 |
+| rbf_svm | `rgb_idx` | C = 1000, gamma = 0.01 | 0.9220 | 0.9326 | 0.9292 |
 | rbf_svm | `all` | C = 100, gamma = 0.01 | 0.9410 | 0.9521 | **0.9499** |
 
 - The RBF SVM is the best of the three in every mode, and the extra bands help every model a lot:
-  macro F1 rises by 10 to 20 points from `rgb` to `all`, and `rgb_idx` gets 77 to 82% of that gain.
+  macro F1 rises by 10 to 20 points from `rgb` to `all`, and `rgb_idx` gets 79 to 80% of that gain.
 - Highway has the lowest per-class F1 in all 9 runs. It is confused with River, Residential and
   PermanentCrop: per-channel statistics keep the spectra but drop the shape of a thin road.
-- The best C is the largest value in the grid in 7 of the 9 runs (all three RBF runs), so slightly
-  weaker regularization might help a little. The grid was fixed in advance and not extended.

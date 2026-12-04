@@ -5,25 +5,25 @@
   "features": "per-channel mean, std, min, max, median (src.data.features)",
   "n_features": 15,
   "n_train": 18900,
-  "grid_size": 4,
+  "grid_size": 6,
   "best_params": {
-    "C": 10.0
+    "C": 100.0
   },
   "gamma_scale_value": null,
-  "best_val_macro_f1": 0.6839,
-  "best_val_accuracy": 0.7025,
-  "test_accuracy": 0.7057,
-  "test_macro_f1": 0.6874,
+  "best_val_macro_f1": 0.6841,
+  "best_val_accuracy": 0.7027,
+  "test_accuracy": 0.7064,
+  "test_macro_f1": 0.6883,
   "per_class_f1": {
     "AnnualCrop": 0.7231,
-    "Forest": 0.8457,
-    "HerbaceousVegetation": 0.679,
+    "Forest": 0.8484,
+    "HerbaceousVegetation": 0.6798,
     "Highway": 0.3928,
     "Industrial": 0.8454,
-    "Pasture": 0.7259,
-    "PermanentCrop": 0.5347,
+    "Pasture": 0.7278,
+    "PermanentCrop": 0.537,
     "Residential": 0.7416,
-    "River": 0.5839,
+    "River": 0.585,
     "SeaLake": 0.8017
   },
   "confusion_matrix": [
@@ -89,24 +89,24 @@
     ],
     [
       2,
-      31,
+      29,
       4,
       1,
       1,
-      241,
+      242,
       2,
       5,
-      6,
+      7,
       7
     ],
     [
       77,
       0,
-      58,
+      57,
       13,
       6,
       17,
-      177,
+      178,
       17,
       9,
       1
@@ -125,14 +125,14 @@
     ],
     [
       28,
-      15,
+      14,
       7,
       32,
       22,
       26,
       7,
       12,
-      214,
+      215,
       12
     ],
     [
@@ -149,7 +149,7 @@
     ]
   ],
   "train_time_seconds": 0.13,
-  "grid_time_seconds": 0.5,
+  "grid_time_seconds": 0.8,
   "converged": true,
   "all_grid_configs_converged": true,
   "seed": 42,
