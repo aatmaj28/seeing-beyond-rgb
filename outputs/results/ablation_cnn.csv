@@ -1,0 +1,6 @@
+dropped,bands_dropped,in_channels,best_epoch,best_val_macro_f1,test_accuracy,test_macro_f1,macro_f1_drop,baseline_test_macro_f1
+visible,B02 B03 B04,10,29,0.9828,0.9832,0.9827,0.0032,0.9859
+red_edge,B05 B06 B07 B8A,9,29,0.9844,0.9857,0.9853,0.0006,0.9859
+nir,B08,12,25,0.9855,0.9837,0.9831,0.0028,0.9859
+swir,B11 B12,11,25,0.9855,0.9844,0.9841,0.0018,0.9859
+atmospheric,B01 B09 B10,10,30,0.9872,0.9872,0.9869,-0.001,0.9859
