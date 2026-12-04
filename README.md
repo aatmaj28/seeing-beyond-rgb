@@ -186,6 +186,16 @@ python scripts/run_cnn_seeds.py --aggregate    # mean +- std over seeds 42, 43, 
 Test metrics for every (model, mode) are collected in `outputs/results/summary.csv`. The CNN rows
 hold the mean over 3 seeds, with the std in `test_accuracy_std` and `test_macro_f1_std`.
 
+## Logistic regression and SVM
+
+Logistic regression, a linear SVM and an RBF SVM on the handcrafted per-channel features, tuned by
+grid search on the validation split. See [models/lr_svm/README.md](models/lr_svm/README.md).
+
+```bash
+python scripts/run_lr_svm_all.py                           # 3 models x 3 modes (about 2 minutes)
+python models/lr_svm/train.py --model rbf_svm --mode all   # a single run
+```
+
 ## Run on Google Colab
 
 Use Colab if you don't want the 7.5 GB dataset on your laptop.
@@ -272,12 +282,15 @@ seeing-beyond-rgb/
 │   ├── prepare_data.py       # runs the whole data pipeline
 │   ├── visualize_samples.py  # sample grid -> outputs/figures/samples.png
 │   ├── run_cnn_all.py        # trains the CNN on all three modes
-│   └── run_cnn_seeds.py      # extra CNN seeds (resumable) + mean/std aggregation
+│   ├── run_cnn_seeds.py      # extra CNN seeds (resumable) + mean/std aggregation
+│   └── run_lr_svm_all.py     # trains LR, linear SVM and RBF SVM on all three modes
 ├── tests/
 │   ├── test_data.py          # pytest checks of the pipeline
-│   └── test_cnn.py           # CNN forward-pass and results-file tests
+│   ├── test_cnn.py           # CNN forward-pass and results-file tests
+│   └── test_lr_svm.py        # LR / SVM training and output-shape tests
 ├── models/
-│   └── cnn/                  # SmallResNet: model.py, train.py, README.md
+│   ├── cnn/                  # SmallResNet: model.py, train.py, README.md
+│   └── lr_svm/               # logistic regression and SVMs: train.py, README.md
 ├── report/                   # final report (LaTeX): main.tex, sections/, figures/, main.pdf
 ├── data/                     # generated, not committed
 │   ├── raw/                  #   downloaded zip + GeoTIFFs

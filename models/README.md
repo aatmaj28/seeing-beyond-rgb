@@ -3,6 +3,7 @@
 Model code: one folder per model (logistic regression, SVM, MLP, CNN).
 
 - [`cnn/`](cnn/README.md): small ResNet-style CNN on raw pixels (done)
+- [`lr_svm/`](lr_svm/README.md): logistic regression, linear SVM and RBF SVM on the handcrafted features (done)
 
 Every model should read its data through the shared pipeline in `src/data/`:
 
