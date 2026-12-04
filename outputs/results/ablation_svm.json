@@ -1,0 +1,246 @@
+{
+  "model": "rbf_svm",
+  "mode": "all",
+  "params": {
+    "C": 100.0,
+    "gamma": 0.01
+  },
+  "full_test_macro_f1": 0.9499,
+  "saved_full_test_macro_f1": 0.9499,
+  "band_groups": {
+    "visible": [
+      "B02",
+      "B03",
+      "B04"
+    ],
+    "red_edge": [
+      "B05",
+      "B06",
+      "B07",
+      "B8A"
+    ],
+    "nir": [
+      "B08"
+    ],
+    "swir": [
+      "B11",
+      "B12"
+    ],
+    "atmospheric": [
+      "B01",
+      "B09",
+      "B10"
+    ]
+  },
+  "rows": [
+    {
+      "kind": "none",
+      "dropped": "none",
+      "bands_dropped": "",
+      "n_features": 65,
+      "val_macro_f1": 0.941,
+      "test_accuracy": 0.9521,
+      "test_macro_f1": 0.9499,
+      "fit_seconds": 0.91,
+      "macro_f1_drop": 0.0
+    },
+    {
+      "kind": "band",
+      "dropped": "B01",
+      "bands_dropped": "B01",
+      "n_features": 60,
+      "val_macro_f1": 0.9415,
+      "test_accuracy": 0.9491,
+      "test_macro_f1": 0.9467,
+      "fit_seconds": 0.78,
+      "macro_f1_drop": 0.0032
+    },
+    {
+      "kind": "band",
+      "dropped": "B02",
+      "bands_dropped": "B02",
+      "n_features": 60,
+      "val_macro_f1": 0.9386,
+      "test_accuracy": 0.9477,
+      "test_macro_f1": 0.9449,
+      "fit_seconds": 0.75,
+      "macro_f1_drop": 0.005
+    },
+    {
+      "kind": "band",
+      "dropped": "B03",
+      "bands_dropped": "B03",
+      "n_features": 60,
+      "val_macro_f1": 0.937,
+      "test_accuracy": 0.9496,
+      "test_macro_f1": 0.9473,
+      "fit_seconds": 0.73,
+      "macro_f1_drop": 0.0026
+    },
+    {
+      "kind": "band",
+      "dropped": "B04",
+      "bands_dropped": "B04",
+      "n_features": 60,
+      "val_macro_f1": 0.9423,
+      "test_accuracy": 0.9499,
+      "test_macro_f1": 0.9475,
+      "fit_seconds": 0.73,
+      "macro_f1_drop": 0.0024
+    },
+    {
+      "kind": "band",
+      "dropped": "B05",
+      "bands_dropped": "B05",
+      "n_features": 60,
+      "val_macro_f1": 0.9375,
+      "test_accuracy": 0.9496,
+      "test_macro_f1": 0.9471,
+      "fit_seconds": 0.73,
+      "macro_f1_drop": 0.0028
+    },
+    {
+      "kind": "band",
+      "dropped": "B06",
+      "bands_dropped": "B06",
+      "n_features": 60,
+      "val_macro_f1": 0.9417,
+      "test_accuracy": 0.9519,
+      "test_macro_f1": 0.9496,
+      "fit_seconds": 0.73,
+      "macro_f1_drop": 0.0003
+    },
+    {
+      "kind": "band",
+      "dropped": "B07",
+      "bands_dropped": "B07",
+      "n_features": 60,
+      "val_macro_f1": 0.9404,
+      "test_accuracy": 0.9496,
+      "test_macro_f1": 0.9472,
+      "fit_seconds": 0.73,
+      "macro_f1_drop": 0.0027
+    },
+    {
+      "kind": "band",
+      "dropped": "B08",
+      "bands_dropped": "B08",
+      "n_features": 60,
+      "val_macro_f1": 0.939,
+      "test_accuracy": 0.9514,
+      "test_macro_f1": 0.949,
+      "fit_seconds": 0.75,
+      "macro_f1_drop": 0.0009
+    },
+    {
+      "kind": "band",
+      "dropped": "B09",
+      "bands_dropped": "B09",
+      "n_features": 60,
+      "val_macro_f1": 0.9393,
+      "test_accuracy": 0.9504,
+      "test_macro_f1": 0.9478,
+      "fit_seconds": 0.74,
+      "macro_f1_drop": 0.0021
+    },
+    {
+      "kind": "band",
+      "dropped": "B10",
+      "bands_dropped": "B10",
+      "n_features": 60,
+      "val_macro_f1": 0.9405,
+      "test_accuracy": 0.9551,
+      "test_macro_f1": 0.953,
+      "fit_seconds": 0.7,
+      "macro_f1_drop": -0.0031
+    },
+    {
+      "kind": "band",
+      "dropped": "B11",
+      "bands_dropped": "B11",
+      "n_features": 60,
+      "val_macro_f1": 0.9376,
+      "test_accuracy": 0.9514,
+      "test_macro_f1": 0.9493,
+      "fit_seconds": 0.75,
+      "macro_f1_drop": 0.0006
+    },
+    {
+      "kind": "band",
+      "dropped": "B12",
+      "bands_dropped": "B12",
+      "n_features": 60,
+      "val_macro_f1": 0.9385,
+      "test_accuracy": 0.9494,
+      "test_macro_f1": 0.947,
+      "fit_seconds": 0.75,
+      "macro_f1_drop": 0.0029
+    },
+    {
+      "kind": "band",
+      "dropped": "B8A",
+      "bands_dropped": "B8A",
+      "n_features": 60,
+      "val_macro_f1": 0.9381,
+      "test_accuracy": 0.9504,
+      "test_macro_f1": 0.948,
+      "fit_seconds": 0.72,
+      "macro_f1_drop": 0.0019
+    },
+    {
+      "kind": "group",
+      "dropped": "visible",
+      "bands_dropped": "B02 B03 B04",
+      "n_features": 50,
+      "val_macro_f1": 0.934,
+      "test_accuracy": 0.9375,
+      "test_macro_f1": 0.9346,
+      "fit_seconds": 0.75,
+      "macro_f1_drop": 0.0153
+    },
+    {
+      "kind": "group",
+      "dropped": "red_edge",
+      "bands_dropped": "B05 B06 B07 B8A",
+      "n_features": 45,
+      "val_macro_f1": 0.9353,
+      "test_accuracy": 0.9444,
+      "test_macro_f1": 0.9415,
+      "fit_seconds": 0.69,
+      "macro_f1_drop": 0.0084
+    },
+    {
+      "kind": "group",
+      "dropped": "nir",
+      "bands_dropped": "B08",
+      "n_features": 60,
+      "val_macro_f1": 0.939,
+      "test_accuracy": 0.9514,
+      "test_macro_f1": 0.949,
+      "fit_seconds": 0.75,
+      "macro_f1_drop": 0.0009
+    },
+    {
+      "kind": "group",
+      "dropped": "swir",
+      "bands_dropped": "B11 B12",
+      "n_features": 55,
+      "val_macro_f1": 0.9357,
+      "test_accuracy": 0.9454,
+      "test_macro_f1": 0.9426,
+      "fit_seconds": 0.77,
+      "macro_f1_drop": 0.0073
+    },
+    {
+      "kind": "group",
+      "dropped": "atmospheric",
+      "bands_dropped": "B01 B09 B10",
+      "n_features": 50,
+      "val_macro_f1": 0.9369,
+      "test_accuracy": 0.9464,
+      "test_macro_f1": 0.9437,
+      "fit_seconds": 0.71,
+      "macro_f1_drop": 0.0062
+    }
+  ]
+}

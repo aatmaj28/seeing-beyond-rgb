@@ -1,7 +1,7 @@
 # Final report
 
 LaTeX source of the final report. Same template as the proposal: article class, 12pt, 1 inch margins.
-**Limit: 9 pages, excluding references.**
+**Limit: 9 pages, excluding references.** The current text fills exactly 9 pages, so any addition needs a matching cut.
 
 ## Who writes what
 
@@ -10,19 +10,20 @@ Edit only your own files (or your own subsection in `results.tex`).
 
 | File | Owner | Status |
 |------|-------|--------|
-| `abstract.tex` | everyone, written last | TODO |
+| `abstract.tex` | everyone, written last | written (backup by Aatmaj) |
 | `introduction.tex` | Akhilan | written (backup by Aatmaj) |
 | `dataset.tex` | Aatmaj | written |
 | `methods_lr_svm.tex` | Akhilan | written (backup by Aatmaj) |
-| `methods_dnn.tex` | Varun | TODO |
+| `methods_dnn.tex` | Varun | written (backup by Aatmaj) |
+| `methods_ablation.tex` | Varun | written (backup by Aatmaj) |
 | `methods_cnn.tex` | Aatmaj | written |
-| `results.tex` | LR/SVM: Akhilan, DNN and band ablation: Varun, CNN: Aatmaj | CNN and LR/SVM written (LR/SVM backup by Aatmaj), DNN and ablation TODO |
-| `discussion.tex` | Aatmaj | written, except the comparison with the other models |
-| `conclusion.tex` | Varun | TODO |
+| `results.tex` | LR/SVM: Akhilan, DNN and band ablation: Varun, CNN: Aatmaj | written (LR/SVM, DNN and ablation as backups by Aatmaj) |
+| `discussion.tex` | Aatmaj | written |
+| `conclusion.tex` | Varun | written (backup by Aatmaj) |
 
-Red `todolist` blocks and red `TBD` cells are placeholders: replace them with your text and numbers.
-Add your rows to the comparison table at the end of `results.tex` (Table "Test accuracy and macro F1 of
-every model and input mode").
+Every section is written and there are no placeholders left. The comparison table at the end of
+`results.tex` holds the test results of all five models; if a model is rerun, update its rows there
+and every number in the text that depends on them.
 
 ## Building
 

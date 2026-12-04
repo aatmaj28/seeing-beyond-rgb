@@ -1,0 +1,5 @@
+% Owner: Varun (written by Aatmaj as a backup)
+\subsection{Band ablation}
+\label{sec:ablation_setup}
+
+To find which bands matter (RQ2), we remove bands from the \allbands\ input and measure the drop in test macro F1, using five groups: visible (B02--B04), red edge (B05--B07, B8A), NIR (B08), SWIR (B11, B12) and atmospheric (B01, B09, B10). For the RBF SVM, with its best \allbands\ setting fixed ($C=100$, $\gamma=0.01$), we drop each band (its five features) and each group in turn. For the CNN, we drop each group in turn and retrain with the seed 42 recipe, comparing with the seed 42 \allbands\ run. Since the CNN's seed-to-seed standard deviation on \allbands\ is 0.14 points, single-seed differences below about 0.2 points are within noise.

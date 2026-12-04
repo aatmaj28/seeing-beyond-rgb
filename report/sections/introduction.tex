@@ -10,6 +10,6 @@ On the RGB version of EuroSAT, a fine-tuned ResNet-50 pretrained on ImageNet alr
   \item \textbf{RQ2:} Which bands or groups of bands contribute the most?
   \item \textbf{RQ3:} Can simple models on handcrafted spectral features close the gap to deep models?
 \end{itemize}
-To answer them, we train logistic regression, a linear and an RBF support vector machine (SVM), a fully connected deep neural network (DNN) and a small convolutional neural network (CNN), each on three inputs: RGB, all 13 bands, and RGB plus three spectral indices. All models use the same fixed data split, and a band ablation measures the contribution of individual bands.
+To answer them, we train logistic regression, a linear and an RBF support vector machine (SVM), a fully connected deep neural network (DNN) and a small convolutional neural network (CNN), each on three inputs (RGB, all 13 bands, and RGB plus three spectral indices) and the same fixed split, and run a band ablation.
 
-Section~\ref{sec:data} describes the dataset and preprocessing, Section~\ref{sec:methods} the models and how they are trained, and Section~\ref{sec:results} the results. Section~\ref{sec:discussion} discusses what they mean and their limitations, and Section~\ref{sec:conclusion} concludes.
+Sections~\ref{sec:data} to~\ref{sec:conclusion} cover the data, methods, results, discussion and conclusions.

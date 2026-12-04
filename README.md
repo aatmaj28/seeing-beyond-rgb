@@ -105,6 +105,45 @@ so this ordering matters.
 The order is defined once, as `BAND_NAMES` in `src/constants.py`. All other code looks bands up by
 name, so no band index is hardcoded anywhere else.
 
+## Reproduce all results
+
+Run these from the repository root, in this order: the CNN seed 42 runs and the LR/SVM results are
+inputs to the seed aggregation and the band ablation. Times are for an Apple M5 laptop.
+
+```bash
+# 0. Setup (see above) and data: download, split, cache, normalization stats, features
+python scripts/prepare_data.py                      # 10-30 min, mostly the download
+
+# 1. CNN: seed 42 on rgb, all, rgb_idx, then seeds 43 and 44, then mean +- std
+python scripts/run_cnn_all.py                       # about 100 min
+caffeinate -i python scripts/run_cnn_seeds.py       # 6 runs, about 3.5-4.5 h, resumable
+python scripts/run_cnn_seeds.py --aggregate
+
+# 2. Logistic regression, linear SVM, RBF SVM: grid search on val, one test evaluation
+python scripts/run_lr_svm_all.py                    # about 3 min
+
+# 3. DNN (3 seeds per mode) and band ablation (RBF SVM per band and group, CNN per group)
+caffeinate -i python scripts/run_dnn_ablation.py    # about 3.5 h, resumable
+
+# 4. Report figures and PDF
+python report/make_figures.py
+cd report && latexmk -pdf main.tex                  # or: tectonic main.tex
+
+# Tests (fast, no training)
+pytest -q
+```
+
+On macOS, `caffeinate -i` stops idle sleep during the long runs (keep the lid open). The resumable
+scripts skip every run whose result JSON exists, so they can be stopped and started again. Each step
+writes its results to `outputs/results/` (all models share `summary.csv`) and its figures to
+`outputs/figures/`. Details per model:
+
+- CNN: [models/cnn/README.md](models/cnn/README.md)
+- Logistic regression and SVMs: [models/lr_svm/README.md](models/lr_svm/README.md)
+- DNN: [models/dnn/README.md](models/dnn/README.md)
+- Band ablation: [models/ablation/README.md](models/ablation/README.md)
+- Report: [report/README.md](report/README.md)
+
 ## Using the data in your model
 
 Run Python from the repository root, so that `src` is importable.
@@ -192,8 +231,19 @@ Logistic regression, a linear SVM and an RBF SVM on the handcrafted per-channel 
 grid search on the validation split. See [models/lr_svm/README.md](models/lr_svm/README.md).
 
 ```bash
-python scripts/run_lr_svm_all.py                           # 3 models x 3 modes (about 2 minutes)
+python scripts/run_lr_svm_all.py                           # 3 models x 3 modes (about 3 minutes)
 python models/lr_svm/train.py --model rbf_svm --mode all   # a single run
+```
+
+## DNN and band ablation
+
+An MLP on flattened pixels with the CNN's training protocol (3 seeds per mode), and band ablations for
+the RBF SVM (per band and per group) and the CNN (per group). See [models/dnn/README.md](models/dnn/README.md)
+and [models/ablation/README.md](models/ablation/README.md).
+
+```bash
+caffeinate -i python scripts/run_dnn_ablation.py   # resumable: SVM ablation, 9 DNN runs, 5 CNN group runs
+python scripts/run_dnn_ablation.py --status        # which jobs are done
 ```
 
 ## Run on Google Colab
@@ -283,14 +333,18 @@ seeing-beyond-rgb/
 │   ├── visualize_samples.py  # sample grid -> outputs/figures/samples.png
 │   ├── run_cnn_all.py        # trains the CNN on all three modes
 │   ├── run_cnn_seeds.py      # extra CNN seeds (resumable) + mean/std aggregation
-│   └── run_lr_svm_all.py     # trains LR, linear SVM and RBF SVM on all three modes
+│   ├── run_lr_svm_all.py     # trains LR, linear SVM and RBF SVM on all three modes
+│   └── run_dnn_ablation.py   # DNN seeds + band ablations (resumable)
 ├── tests/
 │   ├── test_data.py          # pytest checks of the pipeline
 │   ├── test_cnn.py           # CNN forward-pass and results-file tests
-│   └── test_lr_svm.py        # LR / SVM training and output-shape tests
+│   ├── test_lr_svm.py        # LR / SVM training and output-shape tests
+│   └── test_dnn_ablation.py  # MLP shapes and band-ablation helpers
 ├── models/
 │   ├── cnn/                  # SmallResNet: model.py, train.py, README.md
-│   └── lr_svm/               # logistic regression and SVMs: train.py, README.md
+│   ├── lr_svm/               # logistic regression and SVMs: train.py, README.md
+│   ├── dnn/                  # MLP: model.py, train.py, aggregate.py, README.md
+│   └── ablation/             # band ablations: svm_bands.py, cnn_groups.py, aggregate.py
 ├── report/                   # final report (LaTeX): main.tex, sections/, figures/, main.pdf
 ├── data/                     # generated, not committed
 │   ├── raw/                  #   downloaded zip + GeoTIFFs

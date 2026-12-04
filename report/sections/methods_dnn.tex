@@ -1,8 +1,5 @@
-% Owner: Varun
+% Owner: Varun (written by Aatmaj as a backup)
 \subsection{Deep neural network}
 \label{sec:dnn}
-\begin{todolist}{owner: Varun}
-  \item Input (flattened pixels or features, per input mode) and architecture: layer widths, batch normalization, dropout, parameter count.
-  \item Training setup: optimizer, learning rate schedule, epochs, batch size, model selection on the validation split, single test evaluation, number of seeds.
-  \item Anything that differs from the CNN protocol in Section~\ref{sec:cnn}.
-\end{todolist}
+
+The DNN is a fully connected network on the flattened, normalized pixels ($64\times64\times C$ values): two hidden layers of 512 and 256 units, each followed by batch normalization, ReLU and dropout ($p=0.3$), and a linear output layer. Unlike the CNN, its size grows with the input, from 6,427,402 parameters (\rgb) to 12,718,858 (\rgbidx) and 27,398,922 (\allbands), almost all in the first layer. For a fair comparison it uses exactly the CNN protocol of Section~\ref{sec:cnn}: the same optimizer, schedule, epochs, batch size and augmentation, the checkpoint with the best validation macro F1, one test evaluation per run, and seeds 42, 43 and 44.
