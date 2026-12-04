@@ -18,7 +18,7 @@ def _toy_data(n, n_features=15, seed=0):
 
 
 def test_grid_sizes():
-    assert [len(MODELS[m]["grid"]) for m in ("logreg", "linear_svm", "rbf_svm")] == [5, 4, 12]
+    assert [len(MODELS[m]["grid"]) for m in ("logreg", "linear_svm", "rbf_svm")] == [8, 6, 18]
 
 
 @pytest.mark.parametrize("name", list(MODELS))

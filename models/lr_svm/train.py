@@ -60,7 +60,7 @@ QUICK_CONFIGS = 2          # grid configurations tried by --quick
 MODELS = {
     "logreg": {
         "description": "multinomial logistic regression, L2, lbfgs",
-        "grid": [{"C": c} for c in (0.01, 0.1, 1, 10, 100)],
+        "grid": [{"C": c} for c in (0.01, 0.1, 1, 10, 100, 1000, 10000, 100000)],
         # l1_ratio=0 is pure L2 (the `penalty` argument is deprecated in scikit-learn 1.8+);
         # with lbfgs, multiclass problems use the multinomial loss.
         "build": lambda p: LogisticRegression(C=p["C"], l1_ratio=0.0, solver="lbfgs",
@@ -68,12 +68,12 @@ MODELS = {
     },
     "linear_svm": {
         "description": "linear SVM (LinearSVC, squared hinge loss, one-vs-rest)",
-        "grid": [{"C": c} for c in (0.01, 0.1, 1, 10)],
+        "grid": [{"C": c} for c in (0.01, 0.1, 1, 10, 100, 1000)],
         "build": lambda p: LinearSVC(C=p["C"], max_iter=10000, random_state=SEED),
     },
     "rbf_svm": {
         "description": "RBF-kernel SVM (SVC, one-vs-one)",
-        "grid": [{"C": c, "gamma": g} for c in (0.1, 1, 10, 100) for g in ("scale", 0.01, 0.1)],
+        "grid": [{"C": c, "gamma": g} for c in (0.1, 1, 10, 100, 1000, 10000) for g in ("scale", 0.01, 0.1)],
         "build": lambda p: SVC(kernel="rbf", C=p["C"], gamma=p["gamma"], cache_size=1000),
     },
 }
