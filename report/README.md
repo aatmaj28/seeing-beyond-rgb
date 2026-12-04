@@ -11,12 +11,12 @@ Edit only your own files (or your own subsection in `results.tex`).
 | File | Owner | Status |
 |------|-------|--------|
 | `abstract.tex` | everyone, written last | TODO |
-| `introduction.tex` | Akhilan | TODO |
+| `introduction.tex` | Akhilan | written (backup by Aatmaj) |
 | `dataset.tex` | Aatmaj | written |
-| `methods_lr_svm.tex` | Akhilan | TODO |
+| `methods_lr_svm.tex` | Akhilan | written (backup by Aatmaj) |
 | `methods_dnn.tex` | Varun | TODO |
 | `methods_cnn.tex` | Aatmaj | written |
-| `results.tex` | LR/SVM: Akhilan, DNN and band ablation: Varun, CNN: Aatmaj | CNN written, the rest TODO |
+| `results.tex` | LR/SVM: Akhilan, DNN and band ablation: Varun, CNN: Aatmaj | CNN and LR/SVM written (LR/SVM backup by Aatmaj), DNN and ablation TODO |
 | `discussion.tex` | Aatmaj | written, except the comparison with the other models |
 | `conclusion.tex` | Varun | TODO |
 

@@ -1,8 +1,15 @@
-% Owner: Akhilan
+% Owner: Akhilan (written by Aatmaj as a backup)
 \section{Introduction}
 \label{sec:intro}
-\begin{todolist}{owner: Akhilan}
-  \item Problem and motivation: classifying Sentinel-2 patches into land use classes, and why frequently updated land use maps matter (deforestation, urban growth, crop monitoring).
-  \item Why RGB alone is not the interesting question (EuroSAT RGB is close to solved) and our research questions from the proposal: RQ1 how much the non-visible bands help each model, RQ2 which bands matter most, RQ3 whether simple models with spectral features close the gap to deep models.
-  \item Short summary of what we did and found, and an outline of the report.
-\end{todolist}
+
+Land use and land cover maps show where forests are being cleared, how cities are growing and what is being farmed, and they are only useful if they are kept up to date. The Sentinel-2 satellites provide free multispectral imagery of the Earth's land surfaces, but turning that imagery into maps at scale requires automatic classification. We study this task on EuroSAT~\cite{helber2019eurosat}: given a $64\times64$ Sentinel-2 patch, predict which of 10 land use classes it shows (for example Forest, Residential, River or AnnualCrop).
+
+On the RGB version of EuroSAT, a fine-tuned ResNet-50 pretrained on ImageNet already reaches 98.57\% accuracy~\cite{helber2019eurosat}, so classifying RGB patches is close to solved. Sentinel-2, however, records 13 spectral bands, and most of them lie outside the visible range: red edge, near infrared (NIR) and shortwave infrared (SWIR) light separate vegetation, water and built-up surfaces in ways that RGB cannot. The interesting question is therefore not whether EuroSAT can be classified, but how much this extra spectral information is worth, and for which models. We ask three research questions:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \textbf{RQ1:} How much do the non-visible bands improve each model compared with RGB alone?
+  \item \textbf{RQ2:} Which bands or groups of bands contribute the most?
+  \item \textbf{RQ3:} Can simple models on handcrafted spectral features close the gap to deep models?
+\end{itemize}
+To answer them, we train logistic regression, a linear and an RBF support vector machine (SVM), a fully connected deep neural network (DNN) and a small convolutional neural network (CNN), each on three inputs: RGB, all 13 bands, and RGB plus three spectral indices. All models use the same fixed data split, and a band ablation measures the contribution of individual bands.
+
+Section~\ref{sec:data} describes the dataset and preprocessing, Section~\ref{sec:methods} the models and how they are trained, and Section~\ref{sec:results} the results. Section~\ref{sec:discussion} discusses what they mean and their limitations, and Section~\ref{sec:conclusion} concludes.
