@@ -42,9 +42,11 @@ def best_model_figures(quick):
     for mode in FIGURE_MODES:
         results = [json.loads((results_dir / f"{m}_{mode}.json").read_text()) for m in MODELS]
         best = max(results, key=lambda r: r["best_val_macro_f1"])   # first wins a tie
-        params = ", ".join(f"{k}={v}" for k, v in best["best_params"].items())
-        title = (f"Best LR/SVM on {mode}: {NAMES[best['model']]} ({params}), test confusion matrix "
-                 f"(row-normalized)\naccuracy {best['test_accuracy']:.4f}, macro F1 {best['test_macro_f1']:.4f}")
+        params = ", ".join(f"{k}={v:g}" if isinstance(v, float) else f"{k}={v}"
+                           for k, v in best["best_params"].items())
+        title = (f"Best LR/SVM on {mode} (by val macro F1): {NAMES[best['model']]}, {params}\n"
+                 f"test accuracy {best['test_accuracy']:.4f}, macro F1 {best['test_macro_f1']:.4f}, "
+                 f"rows normalized by true class")
         path = figures_dir / f"lr_svm_best_{mode}_confusion.png"
         plot_confusion(pd.DataFrame(best["confusion_matrix"]).to_numpy(), title, path)
         print(f"{mode}: best by val macro F1 is {best['model']} -> {path.relative_to(ROOT)}")
