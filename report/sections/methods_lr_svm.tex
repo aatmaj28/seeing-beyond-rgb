@@ -1,8 +1,12 @@
-% Owner: Akhilan
+% Owner: Akhilan (written by Aatmaj as a backup)
 \subsection{Logistic regression and SVM}
 \label{sec:lr_svm}
-\begin{todolist}{owner: Akhilan}
-  \item Features: the handcrafted per-channel statistics from \texttt{src/data/features.py} (mean, standard deviation, minimum, maximum and median of each channel, for each input mode), and how they are scaled.
-  \item Models: multinomial logistic regression with L2 regularization, and SVMs with linear and RBF kernels.
-  \item Hyperparameter search on the validation split (grid, metric), then a single evaluation on the test split.
-\end{todolist}
+
+\paragraph{Features.}
+The classical models use handcrafted features rather than pixels: for every channel of the input mode, the mean, standard deviation, minimum, maximum and median over the $64\times64$ pixels, computed from the raw band values (and index values for \rgbidx). This gives 15 features for \rgb, 65 for \allbands\ and 30 for \rgbidx. The features are standardized with a scaler fitted on the training split only, which is then applied to the validation and test splits.
+
+\paragraph{Models.}
+We train three scikit-learn models: multinomial logistic regression with L2 regularization (lbfgs solver, up to 5,000 iterations), a linear SVM (squared hinge loss, one-vs-rest, up to 10,000 iterations), and an SVM with an RBF kernel (one-vs-one).
+
+\paragraph{Model selection.}
+For each model and mode, every configuration of a grid is fitted on the training split and scored by macro F1 on the validation split: $C \in \{0.01, 0.1, \dots, 10^5\}$ for logistic regression, $C \in \{0.01, 0.1, \dots, 1000\}$ for the linear SVM, and $C \in \{0.1, 1, \dots, 10^4\}$ with $\gamma \in \{\text{scale}, 0.01, 0.1\}$ for the RBF SVM (powers of ten), where scale equals $1/d$ for $d$ standardized features. We extended the $C$ ranges until no selected value was at the upper end of its grid. The best configuration (ties go to the more regularized one) is refit on the training split and evaluated on the test split exactly once. All fits converged. The three models are deterministic given the data: fits with different random seeds give identical predictions, so we run each configuration once (seed 42) and report no standard deviations.

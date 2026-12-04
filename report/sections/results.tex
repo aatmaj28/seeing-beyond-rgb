@@ -4,14 +4,37 @@
 
 All results are on the test split (4,050 images), which is used exactly once per trained model.
 
-% Owner: Akhilan
+% Owner: Akhilan (written by Aatmaj as a backup)
 \subsection{Logistic regression and SVM}
 \label{sec:res_lr_svm}
-\begin{todolist}{owner: Akhilan}
-  \item Test accuracy and macro F1 for each model and input mode (fill in the LR and SVM rows of Table~\ref{tab:all_models}).
-  \item How much the extra bands and the indices help these models compared with \rgb.
-  \item Which classes are confused most, and whether they match the CNN's confusions.
-\end{todolist}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Model & \rgb & \rgbidx & \allbands\\
+\midrule
+Logistic regression & 0.7214 & 0.8731 & 0.9144\\
+ & {\footnotesize $C=10^3$} & {\footnotesize $C=10^4$} & {\footnotesize $C=10^3$}\\
+Linear SVM & 0.6883 & 0.8471 & 0.8888\\
+ & {\footnotesize $C=100$} & {\footnotesize $C=100$} & {\footnotesize $C=1$}\\
+RBF SVM & \textbf{0.8481} & \textbf{0.9292} & \textbf{0.9499}\\
+ & {\footnotesize $C=10^3$, $\gamma=$ scale} & {\footnotesize $C=10^3$, $\gamma=0.01$} & {\footnotesize $C=100$, $\gamma=0.01$}\\
+\bottomrule
+\end{tabular}
+\caption{Test macro F1 of the classical models, with the hyperparameters selected on the validation split. Test accuracy is in Table~\ref{tab:all_models}.}
+\label{tab:lr_svm}
+\end{table}
+
+\paragraph{The RBF SVM is the strongest classical model.}
+It has the best test macro F1 in every mode (Table~\ref{tab:lr_svm}), ahead of logistic regression and the linear SVM, so a nonlinear decision boundary helps in this feature space.
+
+\paragraph{The extra bands help these models far more than the CNN.}
+From \rgb\ to \allbands, macro F1 rises by 19.30 points for logistic regression, 20.05 for the linear SVM and 10.18 for the RBF SVM, against 0.83 for the CNN; for the RBF SVM, test errors fall from 591 to 194. As for the CNN, \rgbidx\ recovers most of the gain: 79, 79 and 80\% of it for the three models (about three quarters for the CNN). Even so, the best classical result (RBF SVM on \allbands, 0.9499) stays below the CNN on \rgb\ alone (0.9781).
+
+\paragraph{Confusions.}
+Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas for the CNN it is always PermanentCrop or AnnualCrop. For the RBF SVM on \rgb, Highway is confused most with River (86 errors in both directions) and Residential (60); with all bands these fall to 18 and 23. The per-channel statistics keep the spectrum of a patch but not its spatial layout, so a thin road is hard to tell from a river or a residential area. As for the CNN, the extra bands remove the confusions with water: for the RBF SVM, \pair{Forest}{SeaLake} errors drop from 13 to 0 and \pair{AnnualCrop}{River} errors from 14 to 0. The crop pairs that dominate the CNN's errors are also among the top confusions here (for the RBF SVM from \rgb\ to \allbands, \pair{AnnualCrop}{PermanentCrop} 33 to 19 and \pair{PermanentCrop}{HerbaceousVegetation} 37 to 10), so the crop classes are hard for every model, while Highway is a weakness of the features.
 
 % Owner: Varun
 \subsection{Deep neural network}
@@ -81,7 +104,7 @@ Summed over the seeds, \pair{AnnualCrop}{PermanentCrop} is the most confused pai
 \subsection{Comparison across models}
 \label{sec:res_all}
 
-Table~\ref{tab:all_models} collects the test results of all models. \todo{Akhilan and Varun: fill in your rows and say how many seeds each model was run with.}
+Table~\ref{tab:all_models} collects the test results of all models. \todo{Varun: fill in the DNN rows and say how many seeds it was run with.}
 
 \begin{table}[t]
 \centering
@@ -90,13 +113,17 @@ Table~\ref{tab:all_models} collects the test results of all models. \todo{Akhila
 \toprule
 Model & Input & Test accuracy & Test macro F1\\
 \midrule
-Logistic regression & \rgb & \tbd & \tbd\\
- & \rgbidx & \tbd & \tbd\\
- & \allbands & \tbd & \tbd\\
+Logistic regression & \rgb & 0.7299 & 0.7214\\
+ & \rgbidx & 0.8788 & 0.8731\\
+ & \allbands & 0.9183 & 0.9144\\
 \midrule
-SVM & \rgb & \tbd & \tbd\\
- & \rgbidx & \tbd & \tbd\\
- & \allbands & \tbd & \tbd\\
+Linear SVM & \rgb & 0.7064 & 0.6883\\
+ & \rgbidx & 0.8558 & 0.8471\\
+ & \allbands & 0.8965 & 0.8888\\
+\midrule
+RBF SVM & \rgb & 0.8541 & 0.8481\\
+ & \rgbidx & 0.9326 & 0.9292\\
+ & \allbands & 0.9521 & 0.9499\\
 \midrule
 DNN & \rgb & \tbd & \tbd\\
  & \rgbidx & \tbd & \tbd\\
@@ -107,6 +134,6 @@ CNN (3 seeds) & \rgb & 0.9787 $\pm$ 0.0019 & 0.9781 $\pm$ 0.0020\\
  & \allbands & 0.9868 $\pm$ 0.0014 & 0.9864 $\pm$ 0.0014\\
 \bottomrule
 \end{tabular}
-\caption{Test accuracy and macro F1 of every model and input mode. CNN values are mean $\pm$ standard deviation over three seeds.}
+\caption{Test accuracy and macro F1 of every model and input mode. CNN values are mean $\pm$ standard deviation over three seeds; logistic regression and the SVMs are deterministic and were run once.}
 \label{tab:all_models}
 \end{table}
