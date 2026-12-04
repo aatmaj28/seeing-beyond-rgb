@@ -78,7 +78,7 @@ def plot_ablation(svm, cnn, path, figsize=(11, 4), fontsize=9, dpi=150):
     bands = svm[svm["kind"] == "band"].sort_values("macro_f1_drop", ascending=False)
     x = np.arange(len(bands))
     ax_band.bar(x, 100 * bands["macro_f1_drop"], width=0.62, color=SVM_COLOR, zorder=2)
-    ax_band.set_xticks(x, bands["dropped"], rotation=45, ha="right")
+    ax_band.set_xticks(x, bands["dropped"])
     ax_band.set_ylabel("Drop in test macro F1 (points)", color=INK_SECONDARY)
     ax_band.set_title("RBF SVM, one band removed", loc="left", color=INK, fontsize=fontsize + 1)
     _style(ax_band)
@@ -91,7 +91,7 @@ def plot_ablation(svm, cnn, path, figsize=(11, 4), fontsize=9, dpi=150):
         cnn_groups = cnn.set_index("dropped").reindex(groups)["macro_f1_drop"]
         ax_group.bar(xg + width / 2, 100 * cnn_groups, width=width, color=CNN_COLOR,
                      label="CNN (seed 42)", zorder=2)
-    ax_group.set_xticks(xg, [GROUP_LABELS[g] for g in groups], rotation=45, ha="right")
+    ax_group.set_xticks(xg, [GROUP_LABELS[g] for g in groups], rotation=35, ha="right", rotation_mode="anchor")
     ax_group.set_title("One band group removed", loc="left", color=INK, fontsize=fontsize + 1)
     ax_group.legend(frameon=False, labelcolor=INK_SECONDARY, loc="upper right")
     _style(ax_group)
