@@ -10,6 +10,8 @@ Same data and style as outputs/figures/, redrawn so the labels stay readable on 
                                 (outputs/results/cnn_seeds_summary.csv)
     cnn_confusion_rgb_all.png   seed 42 test confusion matrices for rgb and all
                                 (outputs/results/cnn_rgb.json, cnn_all.json)
+    ablation_drops.png          drop in test macro F1 per removed band (RBF SVM) and per removed
+                                band group (RBF SVM and CNN), from models/ablation/aggregate.py
 """
 
 import json
@@ -27,6 +29,7 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from models.ablation.aggregate import cnn_table, plot_ablation, svm_table  # noqa: E402
 from models.cnn.train import AXIS, GRID, INK, INK_SECONDARY, SEQUENTIAL_BLUES, TRAIN_COLOR  # noqa: E402
 from scripts.visualize_samples import percentile_stretch  # noqa: E402
 from src.constants import CLASS_NAMES, MODE_CHANNELS, RGB_BANDS  # noqa: E402
@@ -143,6 +146,9 @@ def main():
     samples_strip(OUT / "samples.png")
     comparison_chart(OUT / "cnn_modes_comparison.png")
     confusion_pair(OUT / "cnn_confusion_rgb_all.png")
+    svm = svm_table()
+    if svm is not None:
+        plot_ablation(svm, cnn_table(), OUT / "ablation_drops.png", figsize=(6.5, 2.35), fontsize=7, dpi=DPI)
     print(f"Wrote {', '.join(sorted(p.name for p in OUT.glob('*.png')))} to {OUT.relative_to(ROOT)}/")
 
 

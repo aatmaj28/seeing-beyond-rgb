@@ -8,42 +8,21 @@ All results are on the test split (4,050 images), which is used exactly once per
 \subsection{Logistic regression and SVM}
 \label{sec:res_lr_svm}
 
-\begin{table}[t]
-\centering
-\small
-\begin{tabular}{lccc}
-\toprule
-Model & \rgb & \rgbidx & \allbands\\
-\midrule
-Logistic regression & 0.7214 & 0.8731 & 0.9144\\
- & {\footnotesize $C=10^3$} & {\footnotesize $C=10^4$} & {\footnotesize $C=10^3$}\\
-Linear SVM & 0.6883 & 0.8471 & 0.8888\\
- & {\footnotesize $C=100$} & {\footnotesize $C=100$} & {\footnotesize $C=1$}\\
-RBF SVM & \textbf{0.8481} & \textbf{0.9292} & \textbf{0.9499}\\
- & {\footnotesize $C=10^3$, $\gamma=$ scale} & {\footnotesize $C=10^3$, $\gamma=0.01$} & {\footnotesize $C=100$, $\gamma=0.01$}\\
-\bottomrule
-\end{tabular}
-\caption{Test macro F1 of the classical models, with the hyperparameters selected on the validation split. Test accuracy is in Table~\ref{tab:all_models}.}
-\label{tab:lr_svm}
-\end{table}
 
 \paragraph{The RBF SVM is the strongest classical model.}
-It has the best test macro F1 in every mode (Table~\ref{tab:lr_svm}), ahead of logistic regression and the linear SVM, so a nonlinear decision boundary helps in this feature space.
+It has the best test macro F1 in every mode (Table~\ref{tab:all_models}), ahead of logistic regression and the linear SVM, so a nonlinear decision boundary helps in this feature space. The selected hyperparameters for \rgb, \rgbidx\ and \allbands\ are $C=10^3$, $10^4$ and $10^3$ for logistic regression, $C=100$, $100$ and $1$ for the linear SVM, and $(C,\gamma)=(10^3,\text{scale})$, $(10^3, 0.01)$ and $(100, 0.01)$ for the RBF SVM.
 
 \paragraph{The extra bands help these models far more than the CNN.}
 From \rgb\ to \allbands, macro F1 rises by 19.30 points for logistic regression, 20.05 for the linear SVM and 10.18 for the RBF SVM, against 0.83 for the CNN; for the RBF SVM, test errors fall from 591 to 194. As for the CNN, \rgbidx\ recovers most of the gain: 79, 79 and 80\% of it for the three models (about three quarters for the CNN). Even so, the best classical result (RBF SVM on \allbands, 0.9499) stays below the CNN on \rgb\ alone (0.9781).
 
 \paragraph{Confusions.}
-Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas for the CNN it is always PermanentCrop or AnnualCrop. For the RBF SVM on \rgb, Highway is confused most with River (86 errors in both directions) and Residential (60); with all bands these fall to 18 and 23. The per-channel statistics keep the spectrum of a patch but not its spatial layout, so a thin road is hard to tell from a river or a residential area. As for the CNN, the extra bands remove the confusions with water: for the RBF SVM, \pair{Forest}{SeaLake} errors drop from 13 to 0 and \pair{AnnualCrop}{River} errors from 14 to 0. The crop pairs that dominate the CNN's errors are also among the top confusions here (for the RBF SVM from \rgb\ to \allbands, \pair{AnnualCrop}{PermanentCrop} 33 to 19 and \pair{PermanentCrop}{HerbaceousVegetation} 37 to 10), so the crop classes are hard for every model, while Highway is a weakness of the features.
+Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas for the CNN it is always PermanentCrop or AnnualCrop. For the RBF SVM on \rgb, Highway is confused most with River (86 errors in both directions) and Residential (60), falling to 18 and 23 with all bands: per-channel statistics keep a patch's spectrum but not its spatial layout, so a thin road looks like a river or a residential area. As for the CNN, the extra bands remove the water confusions (RBF SVM, \rgb\ to \allbands: \pair{Forest}{SeaLake} 13 to 0, \pair{AnnualCrop}{River} 14 to 0), and the CNN's crop pairs are frequent here too (\pair{AnnualCrop}{PermanentCrop} 33 to 19, \pair{PermanentCrop}{HerbaceousVegetation} 37 to 10).
 
-% Owner: Varun
+% Owner: Varun (written by Aatmaj as a backup)
 \subsection{Deep neural network}
 \label{sec:res_dnn}
-\begin{todolist}{owner: Varun}
-  \item Test accuracy and macro F1 for each input mode (fill in the DNN rows of Table~\ref{tab:all_models}), as mean $\pm$ std if several seeds are run.
-  \item How the DNN compares with the CNN on the same inputs.
-  \item Training curves or confusion matrix if they show something not covered elsewhere.
-\end{todolist}
+
+The DNN reaches a test macro F1 of $0.7068 \pm 0.0023$ on \rgb, $0.8606 \pm 0.0029$ on \rgbidx\ and $0.9053 \pm 0.0016$ on \allbands\ (Table~\ref{tab:all_models}). The extra bands help it about as much as the linear models: \allbands\ adds 19.85 points over \rgb\ (19.42 to 20.14 per seed) and \rgbidx\ 15.38 points, 77\% of that gain. Unlike for the CNN, \allbands\ is clearly ahead of \rgbidx, by 4.47 points (4.21 to 4.91 per seed, paired $t$-test $p=0.002$). The network underfits rather than overfits: its training accuracy (measured with dropout and augmentation) stays at or below its validation accuracy, and its validation loss is lowest in the last three epochs. Flattening discards the spatial layout, and the flips and rotations that suit the CNN likely make the MLP learn every orientation separately. As for logistic regression and the SVMs, Highway has the lowest per-class F1 in all nine runs.
 
 % Owner: Aatmaj
 \subsection{Convolutional neural network}
@@ -51,36 +30,21 @@ Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas
 
 \begin{figure}[t]
 \centering
-\begin{minipage}[b]{0.47\textwidth}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcc}
-\toprule
-Mode & Test accuracy & Test macro F1\\
-\midrule
-\rgb & 0.9787 $\pm$ 0.0019 & 0.9781 $\pm$ 0.0020\\
-\rgbidx & 0.9847 $\pm$ 0.0022 & 0.9843 $\pm$ 0.0021\\
-\allbands & \textbf{0.9868} $\pm$ 0.0014 & \textbf{0.9864} $\pm$ 0.0014\\
-\bottomrule
-\end{tabular}
-\vspace{4pt}
-\captionof{table}{CNN test results, mean $\pm$ sample standard deviation over seeds 42, 43 and 44. Test errors per seed: \rgb\ 95\,/\,81\,/\,83, \rgbidx\ 59\,/\,72\,/\,55, \allbands\ 55\,/\,58\,/\,47.}
-\label{tab:cnn}
-\end{minipage}\hfill
-\begin{minipage}[b]{0.5\textwidth}
+\begin{minipage}[c]{0.44\textwidth}
 \centering
 \includegraphics[width=\linewidth]{cnn_modes_comparison.png}
-\caption{Mean CNN test macro F1 per mode, with $\pm$ one standard deviation (error bars) and the three runs (dots).}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}
+\caption{Mean CNN test macro F1 per mode over seeds 42, 43 and 44, with $\pm$ one sample standard deviation (error bars) and the three runs (dots). The y-axis starts at 0.95.}
 \label{fig:cnn_modes}
 \end{minipage}
 \end{figure}
 
 \paragraph{The extra bands help in every run.}
-Every multispectral run beats every RGB run (Table~\ref{tab:cnn}, Figure~\ref{fig:cnn_modes}): the weakest \allbands\ or \rgbidx\ run (macro F1 0.9820) is above the best \rgb\ run (0.9796). Per seed, \allbands\ adds 0.57 to 1.01 points of macro F1 over \rgb\ (mean 0.83) and \rgbidx\ 0.24 to 0.91 points (mean 0.62); the mean number of test errors falls from 86.3 to 62.0 and 53.3.
+Every multispectral run beats every RGB run (Table~\ref{tab:all_models}, Figure~\ref{fig:cnn_modes}): the weakest \allbands\ or \rgbidx\ run (macro F1 0.9820) is above the best \rgb\ run (0.9796). Per seed, \allbands\ adds 0.57 to 1.01 points of macro F1 over \rgb\ (mean 0.83) and \rgbidx\ 0.24 to 0.91 points (mean 0.62); the mean number of test errors falls from 86.3 (\rgb; 95, 81 and 83 for seeds 42, 43 and 44) to 62.0 (\rgbidx; 59, 72, 55) and 53.3 (\allbands; 55, 58, 47).
 
 \paragraph{\allbands\ and \rgbidx\ are within noise.}
-\allbands\ leads \rgbidx\ in every seed, but only by 0.10, 0.33 and 0.19 points (mean 0.21, about one standard deviation), and the best \rgbidx\ run (0.9861) beats two of the three \allbands\ runs. A paired $t$-test over the seeds gives $p=0.09$, which is not significant, although three seeds give the test little power. The same test gives $p=0.025$ for \allbands\ versus \rgb\ and $p=0.09$ for \rgbidx\ versus \rgb, the latter because of the small gap for seed 43. \rgbidx\ recovers about three quarters of the gain of \allbands\ over \rgb\ (0.62 of 0.83 points) with 6 instead of 13 channels.
+\allbands\ leads \rgbidx\ in every seed, but only by 0.10, 0.33 and 0.19 points (mean 0.21, about one standard deviation), and the best \rgbidx\ run (0.9861) beats two of the three \allbands\ runs. A paired $t$-test over the seeds gives $p=0.09$ (not significant, though three seeds give it little power), against $p=0.025$ for \allbands\ versus \rgb\ and $p=0.09$ for \rgbidx\ versus \rgb\ (small gap for seed 43). \rgbidx\ recovers about three quarters of the gain of \allbands\ (0.62 of 0.83 points) with 6 instead of 13 channels.
 
 \begin{figure}[t]
 \centering
@@ -92,19 +56,23 @@ Every multispectral run beats every RGB run (Table~\ref{tab:cnn}, Figure~\ref{fi
 \paragraph{Confusions.}
 Summed over the seeds, \pair{AnnualCrop}{PermanentCrop} is the most confused pair in every mode (48, 43 and 24 errors in both directions for \rgb, \rgbidx\ and \allbands), followed by \pair{PermanentCrop}{HerbaceousVegetation} and \pair{AnnualCrop}{Pasture} (Figure~\ref{fig:cnn_confusion} shows seed 42). PermanentCrop or AnnualCrop has the lowest per-class F1 in all nine runs. The extra bands mostly remove confusions with water: \pair{Highway}{River} errors drop from 21 (\rgb) to 4 (\rgbidx) and 5 (\allbands), and \pair{AnnualCrop}{River} errors from 15 to 3. \pair{Highway}{Industrial} moves the other way, from 4 to 11 and 13 errors.
 
-% Owner: Varun
+% Owner: Varun (written by Aatmaj as a backup)
 \subsection{Band ablation}
 \label{sec:ablation}
-\begin{todolist}{owner: Varun}
-  \item Setup: which model, leave-one-band-out and band-group ablations (visible, red edge, NIR, SWIR, atmospheric bands B01/B09/B10).
-  \item Drop in test macro F1 for each removed band or group, as a table or bar chart.
-  \item Which bands matter most, and whether this explains the small gap between \allbands\ and \rgbidx.
-\end{todolist}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{ablation_drops.png}
+\caption{Drop in test macro F1 (points) when bands are removed from \allbands; positive means worse. Left: RBF SVM, one band at a time. Right: one band group at a time, for the RBF SVM and the CNN (seed 42). The two panels have different scales.}
+\label{fig:ablation}
+\end{figure}
+
+For the RBF SVM (Figure~\ref{fig:ablation}), removing a single band changes test macro F1 by at most 0.50 points (B02), and removing the cirrus band B10 even raises it by 0.31 points, so single-band differences of this size are not reliable. Removing a whole group costs more: 1.53 points for the visible bands, 0.84 for red edge, 0.73 for SWIR and 0.62 for the atmospheric bands, but only 0.09 for NIR, presumably because B8A is highly correlated with B08 ($r=0.98$ over 500 training images). The CNN is much less sensitive: without any one group it loses at most 0.32 points (visible), followed by NIR (0.28), while the changes without SWIR (0.18), red edge (0.06) or the atmospheric bands ($-0.10$, a slight gain) are within single-seed noise.
 
 \subsection{Comparison across models}
 \label{sec:res_all}
 
-Table~\ref{tab:all_models} collects the test results of all models. \todo{Varun: fill in the DNN rows and say how many seeds it was run with.}
+Table~\ref{tab:all_models} collects the test results of all models.
 
 \begin{table}[t]
 \centering
@@ -125,15 +93,15 @@ RBF SVM & \rgb & 0.8541 & 0.8481\\
  & \rgbidx & 0.9326 & 0.9292\\
  & \allbands & 0.9521 & 0.9499\\
 \midrule
-DNN & \rgb & \tbd & \tbd\\
- & \rgbidx & \tbd & \tbd\\
- & \allbands & \tbd & \tbd\\
+DNN (3 seeds) & \rgb & 0.7166 $\pm$ 0.0011 & 0.7068 $\pm$ 0.0023\\
+ & \rgbidx & 0.8651 $\pm$ 0.0026 & 0.8606 $\pm$ 0.0029\\
+ & \allbands & 0.9092 $\pm$ 0.0019 & 0.9053 $\pm$ 0.0016\\
 \midrule
 CNN (3 seeds) & \rgb & 0.9787 $\pm$ 0.0019 & 0.9781 $\pm$ 0.0020\\
  & \rgbidx & 0.9847 $\pm$ 0.0022 & 0.9843 $\pm$ 0.0021\\
  & \allbands & 0.9868 $\pm$ 0.0014 & 0.9864 $\pm$ 0.0014\\
 \bottomrule
 \end{tabular}
-\caption{Test accuracy and macro F1 of every model and input mode. CNN values are mean $\pm$ standard deviation over three seeds; logistic regression and the SVMs are deterministic and were run once.}
+\caption{Test accuracy and macro F1 of every model and input mode. DNN and CNN values are mean $\pm$ standard deviation over three seeds; logistic regression and the SVMs are deterministic and were run once.}
 \label{tab:all_models}
 \end{table}

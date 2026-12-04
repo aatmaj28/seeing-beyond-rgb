@@ -1,6 +1,2 @@
-% Owner: all three of us. Written last, once every section is final.
-\begin{todolist}{all, write last}
-  \item Problem and data: 10-class land use classification of $64\times64$ Sentinel-2 patches (EuroSAT MS, 13 bands).
-  \item What we compare: logistic regression, SVM, DNN and CNN on three inputs (RGB, all 13 bands, RGB + spectral indices), plus a band ablation.
-  \item Headline numbers: best model and input, how much the non-visible bands add, and the band ablation result.
-\end{todolist}
+% Written last, by Aatmaj (backup), from the final results.
+Land use classification of Sentinel-2 RGB patches is nearly solved, but the satellite records 13 spectral bands. On EuroSAT MS (27,000 patches, 10 classes) we measure how much the non-visible bands help logistic regression and linear and RBF SVMs on handcrafted per-channel statistics, an MLP on raw pixels and a small ResNet-style CNN, each trained on RGB, all 13 bands, and RGB plus three spectral indices. The extra bands raise test macro F1 by about 20 points for the linear models and the MLP, 10 for the RBF SVM and 0.8 for the CNN, which is best with all bands ($0.986 \pm 0.001$); RGB plus indices recovers 75 to 80\% of this gain. A band ablation shows that single bands are largely redundant and that band groups matter more for the RBF SVM than for the CNN. Handcrafted spectral features close much, but not all, of the gap: the best RBF SVM (0.950) stays below the CNN on RGB alone (0.978).

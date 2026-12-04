@@ -1,8 +1,5 @@
-% Owner: Varun
+% Owner: Varun (written by Aatmaj as a backup)
 \section{Conclusion}
 \label{sec:conclusion}
-\begin{todolist}{owner: Varun}
-  \item Answer RQ1 to RQ3 in a few sentences, with the key numbers.
-  \item Main practical takeaway (for example, which input gives most of the benefit for the least data).
-  \item Future work: more seeds, atmospherically corrected (Level-2A) data, other datasets such as BigEarthNet.
-\end{todolist}
+
+We compared five classifiers on three inputs of EuroSAT MS under one fixed split. \textbf{RQ1:} The non-visible bands improve every model: test macro F1 rises by about 20 points for logistic regression, the linear SVM and the DNN, by 10 for the RBF SVM and by 0.83 for the CNN, which is already at 0.9781 on RGB. \textbf{RQ2:} Single bands are largely redundant. Band groups matter more for the RBF SVM (visible 1.53 points, red edge 0.84, SWIR 0.73) than for the CNN, which loses at most 0.32 points without any one group. \textbf{RQ3:} Handcrafted spectral features close much of the gap to deep models but not all: the best classical model, an RBF SVM on all 13 bands (0.9499), beats the DNN on raw pixels (0.9053) but stays below the CNN even on RGB, and the CNN on all bands is best overall ($0.9864 \pm 0.0014$). In practice, RGB plus NDVI, NDWI and NDBI gives 75 to 80\% of the benefit of all 13 bands for every model with less than half the channels, and for the CNN it is within noise of all bands. Future work should use more seeds to resolve sub-point differences, atmospherically corrected (Level-2A) data, and larger multi-label benchmarks such as BigEarthNet~\cite{sumbul2019bigearthnet}.
