@@ -1,18 +1,22 @@
+# Exact versions used for every result in this repository (Python 3.12; numpy, scipy and
+# tifffile at these versions need Python 3.12 or newer).
+
 # Core numerics and data handling
-numpy>=1.24
-pandas>=2.0
-scikit-learn>=1.3
-PyYAML>=6.0
-tqdm>=4.65
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.9.1
+PyYAML==6.0.4
+tqdm==4.70.1
 
 # Reading the Sentinel-2 GeoTIFFs (uint16, 13 bands)
-tifffile>=2023.7
+tifffile==2026.11.26
 
 # Deep learning (CPU, CUDA, or Apple MPS)
-torch>=2.1
+torch==2.15.0
 
 # Plotting
-matplotlib>=3.7
+matplotlib==3.11.2
 
 # Testing
-pytest>=7.4
+pytest==9.2.0
