@@ -242,18 +242,18 @@ Details: [models/ablation/README.md](models/ablation/README.md).
 >
 > Run all commands from the repository root.
 
-### Quick check (about 15 minutes, plus the dataset download)
+### Quick check (about 10 minutes, plus the dataset download)
 
 ```bash
 # 1. Setup
 git clone https://github.com/aatmaj28/seeing-beyond-rgb.git
 cd seeing-beyond-rgb
-python3.12 -m venv .venv
+python3.12 -m venv .venv               # Windows: py -3.12 -m venv .venv
 source .venv/bin/activate              # Windows: .venv\Scripts\activate
 pip install -r requirements.txt        # a few minutes (PyTorch is the largest download)
 
 # 2. Data: download (1.9 GB), split, cache, normalization stats, features
-python scripts/prepare_data.py         # the download takes 5-30 min; the processing about 4 min
+python scripts/prepare_data.py         # the download takes 5-30 min; the processing about 1 min
 
 # 3. Tests (fast, no training)
 pytest -q
@@ -268,7 +268,8 @@ python models/cnn/train.py --mode rgb --quick
 python scripts/evaluate.py --all       # about 1 min, downloads 3 x 11 MB from the v1.0 release
 ```
 
-**What to expect.** Step 3 reports all tests passing. Step 4 regenerates the 9 LR/SVM result files in
+**What to expect.** In our fresh-clone test (new virtual environment, cached pip packages, archive already
+downloaded) the six steps took about 7 minutes. Step 3 reports all tests passing. Step 4 regenerates the 9 LR/SVM result files in
 `outputs/results/`; the metrics, selected hyperparameters and confusion matrices should be identical to the committed
 ones (only timing fields change, see `git diff outputs/results`). Step 6 prints the seed 42 CNN numbers below and
 "All results match the committed seed 42 numbers."
@@ -290,7 +291,7 @@ ablation. Times are for the Apple M5 laptop; about 10 hours of training in total
 
 | Step | Command | Time (M5, MPS) | Produces |
 |------|---------|---------------:|----------|
-| 0 | `python scripts/prepare_data.py` | 10-30 min | `data/` (not committed) |
+| 0 | `python scripts/prepare_data.py` | 5-30 min (download) + 1 min | `data/` (not committed) |
 | 1 | `python scripts/run_cnn_all.py` | about 100 min | CNN seed 42 for `rgb`, `all`, `rgb_idx`: `cnn_{mode}.json`, figures |
 | 2 | `caffeinate -i python scripts/run_cnn_seeds.py` | about 4.5 h (6 runs) | CNN seeds 43 and 44: `cnn_{mode}_seed{seed}.json` |
 | 3 | `python scripts/run_cnn_seeds.py --aggregate` | seconds | `cnn_seeds_summary.csv`, CNN rows of `summary.csv`, comparison chart |

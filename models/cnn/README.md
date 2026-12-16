@@ -48,6 +48,7 @@ python scripts/run_cnn_all.py                    # all three modes, 30 epochs ea
 python models/cnn/train.py --mode all            # a single mode
 python models/cnn/train.py --mode rgb --epochs 10 --lr 5e-4 --batch-size 64 --seed 0
 python models/cnn/train.py --mode rgb --quick    # smoke test: 1 epoch on 5 batches
+python scripts/evaluate.py --all                 # test numbers of the released seed 42 checkpoints (no training)
 pytest -q tests/test_cnn.py
 ```
 
