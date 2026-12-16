@@ -15,7 +15,11 @@
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{flafter}  % a float never appears before the place it is defined
-\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{hyperref}
+% Links in dark blue so they are visibly clickable (references, citations, URLs).
+\definecolor{linkblue}{RGB}{0,51,153}
+\hypersetup{colorlinks=true, linkcolor=linkblue, citecolor=linkblue, urlcolor=linkblue}
 
 \graphicspath{{figures/}}
 % Long class names (HerbaceousVegetation, PermanentCrop) do not hyphenate; let lines stretch a bit instead.
@@ -31,7 +35,8 @@
 \title{Seeing Beyond RGB: Multispectral Land Use Classification of Sentinel-2 Satellite Images}
 
 \author{Aatmaj Amol Salunke \and Akhilan Anbu \and Sai Venkatesh Varun Muruganandam Murali Krishnan\\[4pt]
-\normalsize CS 6140 Machine Learning, Fall 2026}
+\normalsize CS 6140 Machine Learning, Fall 2026\\[2pt]
+\normalsize Code: \href{https://github.com/aatmaj28/seeing-beyond-rgb}{github.com/aatmaj28/seeing-beyond-rgb}}
 
 \date{}
 
