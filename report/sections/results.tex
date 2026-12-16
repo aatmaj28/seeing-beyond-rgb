@@ -7,14 +7,11 @@ All results are on the test split (4,050 images), which is used exactly once per
 \label{sec:res_lr_svm}
 
 
-\paragraph{The RBF SVM is the strongest classical model.}
-It has the best test macro F1 in every mode (Table~\ref{tab:all_models}), ahead of logistic regression and the linear SVM, so a nonlinear decision boundary helps in this feature space. The selected hyperparameters for \rgb, \rgbidx\ and \allbands\ are $C=10^3$, $10^4$ and $10^3$ for logistic regression, $C=100$, $100$ and $1$ for the linear SVM, and $(C,\gamma)=(10^3,\text{scale})$, $(10^3, 0.01)$ and $(100, 0.01)$ for the RBF SVM.
+The RBF SVM is the strongest classical model, with the best test macro F1 in every mode (Table~\ref{tab:all_models}), ahead of logistic regression and the linear SVM, so a nonlinear decision boundary helps in this feature space. The selected hyperparameters for \rgb, \rgbidx\ and \allbands\ are $C=10^3$, $10^4$ and $10^3$ for logistic regression, $C=100$, $100$ and $1$ for the linear SVM, and $(C,\gamma)=(10^3,\text{scale})$, $(10^3, 0.01)$ and $(100, 0.01)$ for the RBF SVM.
 
-\paragraph{The extra bands help these models far more than the CNN.}
-From \rgb\ to \allbands, macro F1 rises by 19.30 points for logistic regression, 20.05 for the linear SVM and 10.18 for the RBF SVM, against 0.83 for the CNN; for the RBF SVM, test errors fall from 591 to 194. As for the CNN, \rgbidx\ recovers most of the gain: 79, 79 and 80\% of it for the three models (about three quarters for the CNN). Even so, the best classical result (RBF SVM on \allbands, 0.9499) stays below the CNN on \rgb\ alone (0.9781).
+The extra bands help these models far more than the CNN: from \rgb\ to \allbands, macro F1 rises by 19.30 points for logistic regression, 20.05 for the linear SVM and 10.18 for the RBF SVM, against 0.83 for the CNN; for the RBF SVM, test errors fall from 591 to 194. As for the CNN, \rgbidx\ recovers most of the gain: 79, 79 and 80\% of it for the three models (about three quarters for the CNN). Even so, the best classical result (RBF SVM on \allbands, 0.9499) stays below the CNN on \rgb\ alone (0.9781).
 
-\paragraph{Confusions.}
-Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas for the CNN it is always PermanentCrop or AnnualCrop. For the RBF SVM on \rgb, Highway is confused most with River (86 errors in both directions) and Residential (60), falling to 18 and 23 with all bands: per-channel statistics keep a patch's spectrum but not its spatial layout, so a thin road looks like a river or a residential area. As for the CNN, the extra bands remove the water confusions (RBF SVM, \rgb\ to \allbands: \pair{Forest}{SeaLake} 13 to 0, \pair{AnnualCrop}{River} 14 to 0), and the CNN's crop pairs are frequent here too (\pair{AnnualCrop}{PermanentCrop} 33 to 19, \pair{PermanentCrop}{HerbaceousVegetation} 37 to 10).
+The hardest class differs from the CNN's: Highway has the lowest per-class F1 in all nine runs (0.3928 to 0.8529), whereas for the CNN it is always PermanentCrop or AnnualCrop. For the RBF SVM on \rgb, Highway is confused most with River (86 errors in both directions) and Residential (60), falling to 18 and 23 with all bands: per-channel statistics keep a patch's spectrum but not its spatial layout, so a thin road looks like a river or a residential area. As for the CNN, the extra bands remove the water confusions (RBF SVM, \rgb\ to \allbands: \pair{Forest}{SeaLake} 13 to 0, \pair{AnnualCrop}{River} 14 to 0), and the CNN's crop pairs are frequent here too (\pair{AnnualCrop}{PermanentCrop} 33 to 19, \pair{PermanentCrop}{HerbaceousVegetation} 37 to 10).
 
 \subsection{Deep neural network}
 \label{sec:res_dnn}
@@ -36,11 +33,9 @@ The DNN reaches a test macro F1 of $0.7068 \pm 0.0023$ on \rgb, $0.8606 \pm 0.00
 \end{minipage}
 \end{figure}
 
-\paragraph{The extra bands help in every run.}
 Every multispectral run beats every RGB run (Table~\ref{tab:all_models}, Figure~\ref{fig:cnn_modes}): the weakest \allbands\ or \rgbidx\ run (macro F1 0.9820) is above the best \rgb\ run (0.9796). Per seed, \allbands\ adds 0.57 to 1.01 points of macro F1 over \rgb\ (mean 0.83) and \rgbidx\ 0.24 to 0.91 points (mean 0.62); the mean number of test errors falls from 86.3 (\rgb; 95, 81 and 83 for seeds 42, 43 and 44) to 62.0 (\rgbidx; 59, 72, 55) and 53.3 (\allbands; 55, 58, 47).
 
-\paragraph{\allbands\ and \rgbidx\ are within noise.}
-\allbands\ leads \rgbidx\ in every seed, but only by 0.10, 0.33 and 0.19 points (mean 0.21, about one standard deviation), and the best \rgbidx\ run (0.9861) beats two of the three \allbands\ runs. A paired $t$-test over the seeds gives $p=0.09$ (not significant, though three seeds give it little power), against $p=0.025$ for \allbands\ versus \rgb\ and $p=0.09$ for \rgbidx\ versus \rgb\ (small gap for seed 43). \rgbidx\ recovers about three quarters of the gain of \allbands\ (0.62 of 0.83 points) with 6 instead of 13 channels.
+The difference between \allbands\ and \rgbidx\ is within noise: \allbands\ leads in every seed, but only by 0.10, 0.33 and 0.19 points (mean 0.21, about one standard deviation), and the best \rgbidx\ run (0.9861) beats two of the three \allbands\ runs. A paired $t$-test over the seeds gives $p=0.09$ (not significant, though three seeds give it little power), against $p=0.025$ for \allbands\ versus \rgb\ and $p=0.09$ for \rgbidx\ versus \rgb\ (small gap for seed 43). \rgbidx\ recovers about three quarters of the gain of \allbands\ (0.62 of 0.83 points) with 6 instead of 13 channels.
 
 \begin{figure}[t]
 \centering
@@ -49,7 +44,6 @@ Every multispectral run beats every RGB run (Table~\ref{tab:all_models}, Figure~
 \label{fig:cnn_confusion}
 \end{figure}
 
-\paragraph{Confusions.}
 Summed over the seeds, \pair{AnnualCrop}{PermanentCrop} is the most confused pair in every mode (48, 43 and 24 errors in both directions for \rgb, \rgbidx\ and \allbands), followed by \pair{PermanentCrop}{HerbaceousVegetation} and \pair{AnnualCrop}{Pasture} (Figure~\ref{fig:cnn_confusion} shows seed 42). PermanentCrop or AnnualCrop has the lowest per-class F1 in all nine runs. The extra bands mostly remove confusions with water: \pair{Highway}{River} errors drop from 21 (\rgb) to 4 (\rgbidx) and 5 (\allbands), and \pair{AnnualCrop}{River} errors from 15 to 3. \pair{Highway}{Industrial} moves the other way, from 4 to 11 and 13 errors.
 
 \subsection{Band ablation}
